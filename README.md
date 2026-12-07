@@ -85,7 +85,7 @@
   <div class="header-inner">
     <div class="brand">
       <h1>🛡️ KundaFresh Master Admin</h1>
-      <small>Firebase RTDB Connected • Zone Shop Items & Services • Coupon Manager • Rider Cash</small>
+      <small>Firebase RTDB Connected • Shop ID & PIN • Withdrawals • Zone Shop Items & Services • Coupon Manager</small>
     </div>
     <div style="display:flex; gap:6px; align-items:center;">
       <button type="button" id="adminSoundToggleBtn" class="btn btn-sm btn-success" onclick="toggleAdminAlertSound()">🔔 Sound ON</button>
@@ -96,7 +96,7 @@
 
 <div class="container">
   <div id="adminAlertBanner" class="alert-ring-banner" onclick="stopAdminVisualAlert()">
-    🚨 ಹೊಸ ಆರ್ಡರ್ / Ready for Pickup / Ad Inquiry ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
+    🚨 ಹೊಸ ಆರ್ಡರ್ / Ready for Pickup / Withdraw / Ad Inquiry ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
   </div>
 
   <div class="date-bar">
@@ -148,6 +148,8 @@
 
   <div class="nav-pills">
     <button type="button" class="nav-btn active" onclick="openSection('sec-orders', this)">📦 Orders & Riders</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-withdraws', this)">💸 Withdrawals <span id="wdPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-shop-pins', this)">🔐 Shop ID & PIN</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-rider-live', this)">🛵 Rider Live Duty, Cash & Manual Assign</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-join', this)">🤝 Join Us Apps <span id="joinPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-coupons', this)">🎟️ Coupon Manager</button>
@@ -166,6 +168,81 @@
         <select id="ordZoneFilter" onchange="renderOrdersList()" style="max-width:250px;"></select>
       </div>
       <div id="ordersListBox"></div>
+    </div>
+  </div>
+
+  <!-- NEW: User & Owner Withdrawals -->
+  <div id="sec-withdraws" style="display:none;">
+    <div class="card">
+      <div class="row-flex">
+        <div>
+          <h3 style="font-size:1rem;">🏪 Shop Owner Withdrawals</h3>
+          <small style="color:var(--muted);">Shop Owners ಕಡೆಯಿಂದ ಬಂದ UPI / Bank Withdrawal ವಿನಂತಿಗಳು</small>
+        </div>
+        <select id="ownerWdStatusFilter" onchange="renderWithdrawalsSection()" style="max-width:170px;">
+          <option value="ALL">ಎಲ್ಲಾ (All)</option>
+          <option value="Pending">Pending</option>
+          <option value="Paid">Paid</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+      <div id="adminOwnerWithdrawBox" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-flex">
+        <div>
+          <h3 style="font-size:1rem;">👤 User Withdrawals</h3>
+          <small style="color:var(--muted);">Users ಕಡೆಯಿಂದ ಬಂದ UPI / Bank Withdrawal / Cashback ವಿನಂತಿಗಳು</small>
+        </div>
+        <select id="userWdStatusFilter" onchange="renderWithdrawalsSection()" style="max-width:170px;">
+          <option value="ALL">ಎಲ್ಲಾ (All)</option>
+          <option value="Pending">Pending</option>
+          <option value="Paid">Paid</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+      <div id="adminUserWithdrawBox" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Shop Owner ID & PIN Management -->
+  <div id="sec-shop-pins" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:1rem;">🔐 Assign / Update Shop ID & Access PIN</h3>
+      <small style="color:var(--muted);">ಪ್ರತಿಯೊಂದು ಶಾಪ್‌ಗೆ Shop ID ಮತ್ತು Owner ಲಾಗಿನ್ ಆಗಲು Access PIN ಕೊಡಿ. ಈಗಾಗಲೇ ಇರುವ Shop ID ಹಾಕಿದರೆ ಅದರ PIN ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.</small>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>Shop ID *</label>
+          <input type="text" id="admShopIdInput" placeholder="ಉದಾ: SHOP_FISH_Z1 / JAYA09">
+        </div>
+        <div>
+          <label>Access PIN (4–6 ಅಂಕಿ / Key) *</label>
+          <input type="text" id="admShopPinInput" placeholder="ಉದಾ: 7841">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Shop ಹೆಸರು *</label>
+          <input type="text" id="admShopNameInput" placeholder="ಉದಾ: Fresh Fish - Zone 1">
+        </div>
+        <div>
+          <label>Category</label>
+          <select id="admShopCatInput"></select>
+        </div>
+      </div>
+
+      <label>Zone</label>
+      <select id="admShopZoneInput"></select>
+
+      <button type="button" class="btn btn-success" style="margin-top:12px; width:100%;" onclick="saveShopIdAndPin()">💾 Save Shop ID & PIN</button>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1rem;">📋 Registered Shops & Access PINs</h3>
+      <div id="shopPinsListBox"></div>
     </div>
   </div>
 
@@ -472,6 +549,8 @@
   const CONFIG_KEY = "kundafresh_master_config_v1";
   const RATE_KEY = "kundafresh_rider_rates_v1";
   const ADMIN_SOUND_KEY = "kundafresh_admin_sound_enabled";
+  const OWNER_WITHDRAW_KEY = "kundafresh_owner_withdraws_v1";
+  const USER_WITHDRAW_KEY = "kundafresh_user_withdraws_v1";
 
   const WEIGHT_CATS = ["fish", "chicken", "grocery", "fruits", "masala"];
   const PACKET_CATS = ["dairy", "home_products"];
@@ -527,10 +606,11 @@
   ];
   const DEFAULT_ZONES = ["Bagvadi - Hemmadi - Noojadi - Haklady", "Kundapura - Koteshwara - Tekkatte"];
   const DEFAULT_SHOPS = [
-    { id: "SHOP_FISH_Z1", name: "ಬಗ್ವಾಡಿ ಕಡಲ ತಾಜಾ ಮೀನು ಅಂಗಡಿ", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", cat: "fish" },
-    { id: "SHOP_CHICKEN_Z1", name: "ಬಗ್ವಾಡಿ ಫ್ರೆಶ್ ಚಿಕನ್ ಸೆಂಟರ್", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", cat: "chicken" },
-    { id: "SHOP_FISH_Z2", name: "ಕುಂದಾಪುರ ತಾಜಾ ಮೀನು ಮಳಿಗೆ", zone: "Kundapura - Koteshwara - Tekkatte", cat: "fish" },
-    { id: "SHOP_CHICKEN_Z2", name: "ಕುಂದಾಪುರ ಚಿಕನ್ & ಮೀಟ್ಸ್", zone: "Kundapura - Koteshwara - Tekkatte", cat: "chicken" }
+    { id: "JAYA09", shopId: "JAYA09", name: "Jayalakshmi Fresh Fish", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", cat: "fish", pin: "1111" },
+    { id: "JAYAELEC01", shopId: "JAYAELEC01", name: "Jayalakshmi Electric", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", cat: "electric", pin: "2222" },
+    { id: "JAYAPLUMB01", shopId: "JAYAPLUMB01", name: "Jayalakshmi Plumbing", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", cat: "plumbing", pin: "3333" },
+    { id: "SHOP_CHICKEN_Z1", shopId: "SHOP_CHICKEN_Z1", name: "ಬಗ್ವಾಡಿ ಫ್ರೆಶ್ ಚಿಕನ್ ಸೆಂಟರ್", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", cat: "chicken", pin: "5294" },
+    { id: "SHOP_FISH_Z2", shopId: "SHOP_FISH_Z2", name: "ಕುಂದಾಪುರ ತಾಜಾ ಮೀನು ಮಳಿಗೆ", zone: "Kundapura - Koteshwara - Tekkatte", cat: "fish", pin: "8319" }
   ];
   const DEFAULT_RIDERS = [
     { id: "RIDER_1", code: "KF-R01", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", cashSettledOffset: 0 },
@@ -606,21 +686,10 @@
     return Number.isFinite(n) ? n : fallback;
   }
 
-  function isWeightBasedCat(catKey) {
-    return WEIGHT_CATS.includes(catKey);
-  }
-
-  function isPacketCat(catKey) {
-    return PACKET_CATS.includes(catKey);
-  }
-
-  function isServiceCat(catKey) {
-    return SERVICE_CATS.includes(catKey);
-  }
-
-  function isCutPieceCat(catKey) {
-    return CUT_CATS.includes(catKey);
-  }
+  function isWeightBasedCat(catKey) { return WEIGHT_CATS.includes(catKey); }
+  function isPacketCat(catKey) { return PACKET_CATS.includes(catKey); }
+  function isServiceCat(catKey) { return SERVICE_CATS.includes(catKey); }
+  function isCutPieceCat(catKey) { return CUT_CATS.includes(catKey); }
 
   function getAdminUnitLabel(catKey) {
     if (isWeightBasedCat(catKey)) return "/ 500g";
@@ -692,9 +761,7 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     } catch (e) {}
   }
 
@@ -705,9 +772,7 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
 
       const now = audioCtx.currentTime;
       for (let r = 0; r < repeats; r++) {
@@ -740,9 +805,7 @@
         osc2.stop(start + 0.42);
       }
 
-      if (navigator.vibrate) {
-        navigator.vibrate([300, 140, 300, 140, 400]);
-      }
+      if (navigator.vibrate) navigator.vibrate([300, 140, 300, 140, 400]);
     } catch (e) {}
   }
 
@@ -770,7 +833,7 @@
     const tag = active.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return true;
     if (tag === "SELECT") {
-      return active.id !== "ordZoneFilter" && active.id !== "riderStatusFilter" && active.id !== "joinRoleFilter" && active.id !== "admCatalogZoneFilter";
+      return !["ordZoneFilter", "riderStatusFilter", "joinRoleFilter", "admCatalogZoneFilter", "ownerWdStatusFilter", "userWdStatusFilter"].includes(active.id);
     }
     return false;
   }
@@ -841,7 +904,128 @@
     } catch (e) { return null; }
   }
 
-  function checkAndTriggerAdminAlerts(ordersList, inqList) {
+  function getOwnerWithdraws() {
+    try {
+      const a = JSON.parse(localStorage.getItem(OWNER_WITHDRAW_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(Boolean) : [];
+    } catch (e) { return []; }
+  }
+
+  function getUserWithdraws() {
+    try {
+      const a = JSON.parse(localStorage.getItem(USER_WITHDRAW_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(Boolean) : [];
+    } catch (e) { return []; }
+  }
+
+  async function updateOwnerWithdrawStatus(wdId, nextStatus) {
+    unlockAudioContext();
+    const list = getOwnerWithdraws();
+    const item = list.find(w => w && w.id === wdId);
+    if (!item) return;
+    item.status = nextStatus;
+    item.updatedAt = new Date().toLocaleString();
+    localStorage.setItem(OWNER_WITHDRAW_KEY, JSON.stringify(list));
+    await rtdbPut("owner_withdraws", list);
+    renderAllAdmin();
+    toast(`${item.shopName || item.shopId} Owner Withdraw — ${nextStatus}!`);
+  }
+
+  async function updateUserWithdrawStatus(wdId, nextStatus) {
+    unlockAudioContext();
+    const list = getUserWithdraws();
+    const item = list.find(w => w && w.id === wdId);
+    if (!item) return;
+    item.status = nextStatus;
+    item.updatedAt = new Date().toLocaleString();
+    localStorage.setItem(USER_WITHDRAW_KEY, JSON.stringify(list));
+    await rtdbPut("user_withdraws", list);
+    renderAllAdmin();
+    toast(`${item.userName || item.name || item.phone || "User"} Withdraw — ${nextStatus}!`);
+  }
+
+  function renderWithdrawalsSection() {
+    const ownerFilter = document.getElementById("ownerWdStatusFilter")?.value || "ALL";
+    const userFilter = document.getElementById("userWdStatusFilter")?.value || "ALL";
+
+    const allOwnerWd = getOwnerWithdraws();
+    const allUserWd = getUserWithdraws();
+
+    const pendingTotal =
+      allOwnerWd.filter(w => !w.status || w.status === "Pending").length +
+      allUserWd.filter(w => !w.status || w.status === "Pending").length;
+
+    const badge = document.getElementById("wdPendingBadge");
+    if (badge) badge.textContent = String(pendingTotal);
+
+    const oBox = document.getElementById("adminOwnerWithdrawBox");
+    if (oBox) {
+      const filteredO = ownerFilter === "ALL" ? allOwnerWd : allOwnerWd.filter(w => (w.status || "Pending") === ownerFilter);
+      if (!filteredO.length) {
+        oBox.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Shop Owner Withdraw ರಿಕ್ವೆಸ್ಟ್‌ಗಳಿಲ್ಲ.</p>";
+      } else {
+        oBox.innerHTML = filteredO.map(w => {
+          const st = w.status || "Pending";
+          const cls = st === "Paid" ? "pill live" : st === "Rejected" ? "pill blocked" : "pill";
+          return `
+            <div class="list-row">
+              <div class="row-flex">
+                <b>🏪 ${esc(w.shopName || w.shopId || "Shop")} (${esc(w.shopId || "")}) • ₹${safeNum(w.amount, 0)}</b>
+                <span class="${cls}">${esc(st)}</span>
+              </div>
+              <div style="margin-top:4px; font-size:0.82rem;">
+                <b>Owner:</b> ${esc(w.ownerName || "-")} ${w.ownerPhone ? `• 📞 ${esc(w.ownerPhone)}` : ""}
+              </div>
+              <small style="color:var(--muted); display:block; margin-top:2px;">
+                ${esc(w.destSummary || w.upiId || w.bankDetails || "")} • ${esc(w.createdAt || "")}
+              </small>
+              ${st === "Pending" ? `
+                <div style="display:flex; gap:8px; margin-top:9px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-success" onclick="updateOwnerWithdrawStatus('${esc(w.id)}', 'Paid')">✓ Mark Paid</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="updateOwnerWithdrawStatus('${esc(w.id)}', 'Rejected')">✕ Reject</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    const uBox = document.getElementById("adminUserWithdrawBox");
+    if (uBox) {
+      const filteredU = userFilter === "ALL" ? allUserWd : allUserWd.filter(w => (w.status || "Pending") === userFilter);
+      if (!filteredU.length) {
+        uBox.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ User Withdraw ರಿಕ್ವೆಸ್ಟ್‌ಗಳಿಲ್ಲ.</p>";
+      } else {
+        uBox.innerHTML = filteredU.map(w => {
+          const st = w.status || "Pending";
+          const cls = st === "Paid" ? "pill live" : st === "Rejected" ? "pill blocked" : "pill";
+          const uName = w.userName || w.name || "Customer";
+          const uPhone = w.userPhone || w.phone || "";
+          const dest = w.destSummary || w.upiId || w.accountNo || "";
+          return `
+            <div class="list-row">
+              <div class="row-flex">
+                <b>👤 ${esc(uName)} ${uPhone ? `(${esc(uPhone)})` : ""} • ₹${safeNum(w.amount, 0)}</b>
+                <span class="${cls}">${esc(st)}</span>
+              </div>
+              <small style="color:var(--muted); display:block; margin-top:3px;">
+                ${esc(w.method || "UPI")} ${dest ? `• ${esc(dest)}` : ""} • ${esc(w.createdAt || "")}
+              </small>
+              ${st === "Pending" ? `
+                <div style="display:flex; gap:8px; margin-top:9px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-success" onclick="updateUserWithdrawStatus('${esc(w.id)}', 'Paid')">✓ Mark Paid</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="updateUserWithdrawStatus('${esc(w.id)}', 'Rejected')">✕ Reject</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+    }
+  }
+
+  function checkAndTriggerAdminAlerts(ordersList, inqList, ownerWdList, userWdList) {
     const keys = [];
     const labels = {};
 
@@ -869,6 +1053,26 @@
       });
     }
 
+    if (Array.isArray(ownerWdList)) {
+      ownerWdList.forEach((w, idx) => {
+        if (w && (!w.status || w.status === "Pending")) {
+          const k = `OWN_WD_${w.id || idx}`;
+          keys.push(k);
+          labels[k] = `💸 ಹೊಸ Shop Owner Withdraw (₹${safeNum(w.amount, 0)}) ಬಂದಿದೆ!`;
+        }
+      });
+    }
+
+    if (Array.isArray(userWdList)) {
+      userWdList.forEach((w, idx) => {
+        if (w && (!w.status || w.status === "Pending")) {
+          const k = `USR_WD_${w.id || idx}`;
+          keys.push(k);
+          labels[k] = `👤 ಹೊಸ User Withdraw (₹${safeNum(w.amount, 0)}) ಬಂದಿದೆ!`;
+        }
+      });
+    }
+
     if (seenAdminAlertKeys === null) {
       seenAdminAlertKeys = new Set(keys);
       return;
@@ -891,22 +1095,28 @@
 
   async function pullAdminCloud(forceRender = false) {
     if (!forceRender && isUserTypingOrEditing()) return;
-    const [orders, catalog, shops, ads, inq, joinReqs, coupons, zones, riders, cats, config, rates] = await Promise.all([
+    const [orders, catalog, shops, ads, inq, joinReqs, coupons, zones, riders, cats, config, rates, ownerWd, userWd, altUserWd] = await Promise.all([
       rtdbGet("orders"), rtdbGet("catalog"), rtdbGet("shops"), rtdbGet("ads"), rtdbGet("ad_inquiries"), rtdbGet("join_requests"),
-      rtdbGet("coupons"), rtdbGet("zones"), rtdbGet("riders"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates")
+      rtdbGet("coupons"), rtdbGet("zones"), rtdbGet("riders"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"),
+      rtdbGet("owner_withdraws"), rtdbGet("user_withdraws"), rtdbGet("withdraws")
     ]);
     if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
     if (Array.isArray(catalog)) {
       const normCat = catalog.map(it => it ? ({ ...it, cat: inferItemCategory(it) }) : it);
       localStorage.setItem(CATALOG_KEY, JSON.stringify(normCat));
     }
-    if (Array.isArray(shops)) localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
+    if (Array.isArray(shops) && shops.length) localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
     if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
     if (Array.isArray(inq)) localStorage.setItem(AD_INQ_KEY, JSON.stringify(inq));
     if (Array.isArray(joinReqs)) localStorage.setItem(JOIN_REQ_KEY, JSON.stringify(joinReqs));
     if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
     if (Array.isArray(zones)) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
     if (Array.isArray(riders)) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
+    if (Array.isArray(ownerWd)) localStorage.setItem(OWNER_WITHDRAW_KEY, JSON.stringify(ownerWd));
+
+    const resolvedUserWd = Array.isArray(userWd) ? userWd : (Array.isArray(altUserWd) ? altUserWd : null);
+    if (Array.isArray(resolvedUserWd)) localStorage.setItem(USER_WITHDRAW_KEY, JSON.stringify(resolvedUserWd));
+
     if (Array.isArray(cats) && cats.length) {
       const normCats = normalizeCatsList(cats);
       localStorage.setItem(CATS_KEY, JSON.stringify(normCats));
@@ -915,7 +1125,12 @@
     if (config && typeof config === "object") localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
 
-    checkAndTriggerAdminAlerts(Array.isArray(orders) ? orders : null, Array.isArray(inq) ? inq : null);
+    checkAndTriggerAdminAlerts(
+      Array.isArray(orders) ? orders : null,
+      Array.isArray(inq) ? inq : null,
+      Array.isArray(ownerWd) ? ownerWd : null,
+      Array.isArray(resolvedUserWd) ? resolvedUserWd : null
+    );
 
     loadFormInputs();
     renderAllAdmin();
@@ -932,8 +1147,9 @@
 
   function openSection(secId, btn) {
     unlockAudioContext();
-    ["sec-orders", "sec-rider-live", "sec-join", "sec-coupons", "sec-ads", "sec-items", "sec-pricing", "sec-zones", "sec-riders", "sec-cats"].forEach(id => {
-      document.getElementById(id).style.display = id === secId ? "block" : "none";
+    ["sec-orders", "sec-withdraws", "sec-shop-pins", "sec-rider-live", "sec-join", "sec-coupons", "sec-ads", "sec-items", "sec-pricing", "sec-zones", "sec-riders", "sec-cats"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = id === secId ? "block" : "none";
     });
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
@@ -949,9 +1165,130 @@
     if (cloudPath) rtdbPut(cloudPath, arr);
   }
 
-  function getCoupons() {
-    return readList(COUPONS_KEY, DEFAULT_COUPONS).filter(Boolean);
+  /* Shop ID & PIN Management */
+  function getStoredShopsWithPins() {
+    const raw = localStorage.getItem(SHOPS_KEY);
+    if (!raw) {
+      localStorage.setItem(SHOPS_KEY, JSON.stringify(DEFAULT_SHOPS));
+      return [...DEFAULT_SHOPS];
+    }
+    try {
+      const a = JSON.parse(raw);
+      return Array.isArray(a) && a.length ? a : [...DEFAULT_SHOPS];
+    } catch (e) {
+      return [...DEFAULT_SHOPS];
+    }
   }
+
+  function saveShopIdAndPin() {
+    unlockAudioContext();
+    const shopId = (document.getElementById("admShopIdInput")?.value || "").trim().toUpperCase().replace(/\s+/g, "_");
+    const pin = (document.getElementById("admShopPinInput")?.value || "").trim();
+    const name = (document.getElementById("admShopNameInput")?.value || "").trim();
+    const cat = document.getElementById("admShopCatInput")?.value || "fish";
+    const zone = document.getElementById("admShopZoneInput")?.value || DEFAULT_ZONES[0];
+
+    if (!shopId || !pin) {
+      toast("Shop ID ಮತ್ತು Access PIN ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const list = getStoredShopsWithPins();
+    const idx = list.findIndex(s => s && String(s.shopId || s.id || "").trim().toUpperCase() === shopId);
+    const existing = idx >= 0 ? list[idx] : {};
+    const finalName = name || existing.name || shopId;
+
+    const updated = {
+      ...existing,
+      id: existing.id || shopId,
+      shopId,
+      name: finalName,
+      cat,
+      zone,
+      pin
+    };
+
+    if (idx >= 0) list[idx] = updated;
+    else list.unshift(updated);
+
+    writeList(SHOPS_KEY, list, "shops");
+    document.getElementById("admShopPinInput").value = "";
+    renderShopPinsList();
+    refreshZoneShopOptions();
+    toast(`${shopId} — PIN '${pin}' ಸೇವ್ ಆಗಿದೆ!`);
+  }
+
+  function quickUpdateShopPin(shopId, newPin) {
+    unlockAudioContext();
+    const cleanPin = String(newPin || "").trim();
+    if (!cleanPin) {
+      toast("ಖಾಲಿ PIN ಇಡಲು ಸಾಧ್ಯವಿಲ್ಲ.");
+      renderShopPinsList();
+      return;
+    }
+    const list = getStoredShopsWithPins();
+    const item = list.find(s => s && String(s.shopId || s.id || "").trim().toUpperCase() === String(shopId).toUpperCase());
+    if (!item) return;
+    item.shopId = item.shopId || item.id;
+    item.pin = cleanPin;
+    writeList(SHOPS_KEY, list, "shops");
+    renderShopPinsList();
+    toast(`${item.shopId} ಹೊಸ PIN '${cleanPin}' ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ!`);
+  }
+
+  function prefillShopPinForm(shopId) {
+    unlockAudioContext();
+    const list = getStoredShopsWithPins();
+    const item = list.find(s => s && String(s.shopId || s.id || "").trim().toUpperCase() === String(shopId).toUpperCase());
+    if (!item) return;
+    document.getElementById("admShopIdInput").value = item.shopId || item.id || "";
+    document.getElementById("admShopPinInput").value = item.pin || "";
+    document.getElementById("admShopNameInput").value = item.name || "";
+    if (item.cat && document.getElementById("admShopCatInput")) document.getElementById("admShopCatInput").value = item.cat;
+    if (item.zone && document.getElementById("admShopZoneInput")) document.getElementById("admShopZoneInput").value = item.zone;
+    toast(`${item.shopId} ಫಾರ್ಮ್‌ಗೆ ಲೋಡ್ ಆಗಿದೆ.`);
+  }
+
+  function deleteShopEntry(shopId) {
+    unlockAudioContext();
+    if (!confirm(`'${shopId}' ಶಾಪ್ ತೆಗೆದುಹಾಕಬೇಕೇ?`)) return;
+    const list = getStoredShopsWithPins().filter(s => s && String(s.shopId || s.id || "").trim().toUpperCase() !== String(shopId).toUpperCase());
+    writeList(SHOPS_KEY, list, "shops");
+    renderShopPinsList();
+    refreshZoneShopOptions();
+    toast("ಶಾಪ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.");
+  }
+
+  function renderShopPinsList() {
+    const box = document.getElementById("shopPinsListBox");
+    if (!box) return;
+    const list = getStoredShopsWithPins().filter(Boolean);
+    if (!list.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Shops ಇಲ್ಲ.</p>";
+      return;
+    }
+    box.innerHTML = list.map(s => {
+      const sid = s.shopId || s.id || "";
+      const pinVal = s.pin || "";
+      return `
+        <div class="list-row row-flex">
+          <div>
+            <b>🏪 ${esc(s.name || sid)}</b> <span class="pill live">${esc(sid)}</span><br>
+            <small style="color:var(--muted);">📍 ${esc(s.zone || "")} • 🗂️ ${esc(s.cat || "fish")}</small>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <label style="margin:0; font-size:0.74rem;">PIN:</label>
+            <input type="text" value="${esc(pinVal)}" placeholder="PIN" style="width:92px; padding:5px 8px; font-weight:800;" onchange="quickUpdateShopPin('${esc(sid)}', this.value)">
+            <button type="button" class="btn btn-sm btn-blue" onclick="prefillShopPinForm('${esc(sid)}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteShopEntry('${esc(sid)}')">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  /* Coupon Manager */
+  function getCoupons() { return readList(COUPONS_KEY, DEFAULT_COUPONS).filter(Boolean); }
 
   function addCoupon() {
     unlockAudioContext();
@@ -960,25 +1297,12 @@
     const value = Math.max(0, safeNum(document.getElementById("cpnValue")?.value, 0));
     const minOrder = Math.max(0, safeNum(document.getElementById("cpnMinOrder")?.value, 0));
 
-    if (!code || value <= 0) {
-      toast("ಸರಿಯಾದ Coupon Code ಮತ್ತು Discount Value ನಮೂದಿಸಿ.");
-      return;
-    }
-    if (type === "percent" && value > 90) {
-      toast("Percentage discount 90% ಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಬೇಕು.");
-      return;
-    }
+    if (!code || value <= 0) { toast("ಸರಿಯಾದ Coupon Code ಮತ್ತು Discount Value ನಮೂದಿಸಿ."); return; }
+    if (type === "percent" && value > 90) { toast("Percentage discount 90% ಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಬೇಕು."); return; }
 
     const list = getCoupons();
     const existingIdx = list.findIndex(c => String(c.code || "").toUpperCase() === code);
-    const couponObj = {
-      id: existingIdx >= 0 ? list[existingIdx].id : ("cpn_" + Date.now()),
-      code,
-      type,
-      value,
-      minOrder,
-      active: true
-    };
+    const couponObj = { id: existingIdx >= 0 ? list[existingIdx].id : ("cpn_" + Date.now()), code, type, value, minOrder, active: true };
 
     if (existingIdx >= 0) list[existingIdx] = couponObj;
     else list.unshift(couponObj);
@@ -1015,10 +1339,7 @@
     const box = document.getElementById("couponsListBox");
     if (!box) return;
     const list = getCoupons();
-    if (!list.length) {
-      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Coupons ಇಲ್ಲ.</p>";
-      return;
-    }
+    if (!list.length) { box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Coupons ಇಲ್ಲ.</p>"; return; }
     box.innerHTML = list.map(c => {
       const isActive = c.active !== false;
       const discText = c.type === "percent" ? `${safeNum(c.value, 0)}% OFF` : `₹${safeNum(c.value, 0)} OFF`;
@@ -1066,18 +1387,13 @@
   }
 
   function getShops() {
-    const list = readList(SHOPS_KEY, DEFAULT_SHOPS);
+    const list = getStoredShopsWithPins();
     const joinList = getJoinRequests().filter(j => j && j.role === "shop_owner" && j.shopName);
     const merged = [...list];
     joinList.forEach(j => {
       const sid = "JOIN_SHOP_" + String(j.id || j.phone || Math.random()).replace(/[^a-zA-Z0-9]/g, "");
       if (!merged.some(s => s && s.name === j.shopName && s.zone === j.zone)) {
-        merged.push({
-          id: sid,
-          name: j.shopName,
-          zone: j.zone || DEFAULT_ZONES[0],
-          cat: (j.serviceType || "fish").toLowerCase()
-        });
+        merged.push({ id: sid, shopId: sid, name: j.shopName, zone: j.zone || DEFAULT_ZONES[0], cat: (j.serviceType || "fish").toLowerCase(), pin: "" });
       }
     });
     return merged;
@@ -1091,14 +1407,12 @@
 
     const allShops = getShops();
     let matching = allShops.filter(s => s && s.zone === zone && (!cat || s.cat === cat));
-    if (!matching.length) {
-      matching = allShops.filter(s => s && s.zone === zone);
-    }
+    if (!matching.length) matching = allShops.filter(s => s && s.zone === zone);
 
     if (!matching.length) {
       shopSel.innerHTML = `<option value="">-- ಈ Zone ಗೆ Shop ಇಲ್ಲ (ಹೊಸ Shop ಹೆಸರು ಬರೆಯಿರಿ) --</option>`;
     } else {
-      shopSel.innerHTML = matching.map(s => `<option value="${esc(s.id)}" data-name="${esc(s.name)}">${esc(s.name)}</option>`).join("");
+      shopSel.innerHTML = matching.map(s => `<option value="${esc(s.shopId || s.id)}" data-name="${esc(s.name)}">${esc(s.name)}</option>`).join("");
     }
   }
 
@@ -1117,10 +1431,7 @@
   function getRiderRates() {
     try {
       const r = JSON.parse(localStorage.getItem(RATE_KEY) || "{}");
-      return {
-        base: Math.max(0, safeNum(r.base, 20)),
-        perKm: Math.max(0, safeNum(r.perKm, 6))
-      };
+      return { base: Math.max(0, safeNum(r.base, 20)), perKm: Math.max(0, safeNum(r.perKm, 6)) };
     } catch (e) { return { base: 20, perKm: 6 }; }
   }
 
@@ -1131,23 +1442,14 @@
       ? Math.round(gmv * (Math.max(0, safeNum(cfg.commissionPct, 0)) / 100))
       : totalItemQty * Math.max(0, safeNum(cfg.fixedProfitPerItem, 0));
     const deliveryPayout = Math.round(
-      orderList
-        .filter(o => o && Boolean(o.assignedRider))
-        .reduce((sum, o) => sum + rates.base + (Math.max(0, safeNum(o.distanceKm, 3.5)) * rates.perKm), 0)
+      orderList.filter(o => o && Boolean(o.assignedRider)).reduce((sum, o) => sum + rates.base + (Math.max(0, safeNum(o.distanceKm, 3.5)) * rates.perKm), 0)
     );
-    return {
-      count: orderList.length,
-      gmv,
-      itemProfit,
-      deliveryPayout,
-      orderNetProfit: itemProfit - deliveryPayout
-    };
+    return { count: orderList.length, gmv, itemProfit, deliveryPayout, orderNetProfit: itemProfit - deliveryPayout };
   }
 
   function renderDayWiseTable(allOrders, cfg, rates) {
     const tbody = document.getElementById("dayWiseTableBody");
     if (!tbody) return;
-
     const grouped = {};
     allOrders.forEach(o => {
       if (!o) return;
@@ -1155,13 +1457,11 @@
       if (!grouped[d]) grouped[d] = [];
       grouped[d].push(o);
     });
-
     const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
     if (!dates.length) {
       tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">ಯಾವುದೇ ದಿನಾಂಕದ ಆರ್ಡರ್ ಡೇಟಾ ಇಲ್ಲ.</td></tr>`;
       return;
     }
-
     tbody.innerHTML = dates.map(d => {
       const m = calcOrdersMetrics(grouped[d], cfg, rates);
       const isSelected = selectedDateFilter === d;
@@ -1180,16 +1480,10 @@
   }
 
   function getRiderLiveState(rider, orders) {
-    if (rider.blocked) {
-      return { stateKey: "BLOCKED", label: "🔴 Block List", pillClass: "pill blocked", isOnDuty: false };
-    }
+    if (rider.blocked) return { stateKey: "BLOCKED", label: "🔴 Block List", pillClass: "pill blocked", isOnDuty: false };
     const hasOutDelivery = orders.some(o => o && o.assignedRider === rider.id && o.status === "Out for Delivery");
-    if (hasOutDelivery) {
-      return { stateKey: "OUT_FOR_DELIVERY", label: "🚚 Delivery ಗೆ ಹೋಗಿದ್ದಾರೆ", pillClass: "pill delivery", isOnDuty: true };
-    }
-    if (rider.dutyStatus === "OFFLINE") {
-      return { stateKey: "OFFLINE", label: "⚫ Offline", pillClass: "pill offline", isOnDuty: false };
-    }
+    if (hasOutDelivery) return { stateKey: "OUT_FOR_DELIVERY", label: "🚚 Delivery ಗೆ ಹೋಗಿದ್ದಾರೆ", pillClass: "pill delivery", isOnDuty: true };
+    if (rider.dutyStatus === "OFFLINE") return { stateKey: "OFFLINE", label: "⚫ Offline", pillClass: "pill offline", isOnDuty: false };
     return { stateKey: "WAITING", label: "🟢 Duty Waiting / Free", pillClass: "pill live", isOnDuty: true };
   }
 
@@ -1245,10 +1539,7 @@
     const amount = safeNum(document.getElementById(`manAmount_${riderId}`)?.value, 0);
     const km = Math.max(0.5, safeNum(document.getElementById(`manKm_${riderId}`)?.value, 3.5));
 
-    if (!itemDesc || amount <= 0) {
-      toast("ಐಟಂ ವಿವರ ಮತ್ತು ಮೊತ್ತ (₹) ನಮೂದಿಸಿ.");
-      return;
-    }
+    if (!itemDesc || amount <= 0) { toast("ಐಟಂ ವಿವರ ಮತ್ತು ಮೊತ್ತ (₹) ನಮೂದಿಸಿ."); return; }
 
     const orders = getOrders();
     const newOrder = {
@@ -1292,10 +1583,7 @@
 
     const box = document.getElementById("riderLiveListBox");
     if (!box) return;
-    if (!filtered.length) {
-      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಈ ವಿಭಾಗದಲ್ಲಿ ಯಾವುದೇ Riders ಇಲ್ಲ.</p>";
-      return;
-    }
+    if (!filtered.length) { box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಈ ವಿಭಾಗದಲ್ಲಿ ಯಾವುದೇ Riders ಇಲ್ಲ.</p>"; return; }
 
     box.innerHTML = filtered.map(({ rider, state, cashInHand }) => {
       const activeOrders = orders.filter(o => o.assignedRider === rider.id && o.status !== "Delivered");
@@ -1541,8 +1829,8 @@
     if (newShopName) {
       shopId = "SHOP_" + Date.now();
       shopName = newShopName;
-      const storedShops = readList(SHOPS_KEY, DEFAULT_SHOPS);
-      storedShops.unshift({ id: shopId, name: shopName, zone, cat });
+      const storedShops = getStoredShopsWithPins();
+      storedShops.unshift({ id: shopId, shopId, name: shopName, zone, cat, pin: "" });
       writeList(SHOPS_KEY, storedShops, "shops");
       document.getElementById("admNewShopName").value = "";
     }
@@ -1562,23 +1850,15 @@
     const price = safeNum(document.getElementById("admItemPrice").value, 0);
     const img = (document.getElementById("admItemImg").value || "").trim();
 
-    if (!zone || !cat || !name || price <= 0) {
-      toast("Zone, Category, ಹೆಸರು ಮತ್ತು ಬೆಲೆ ನಮೂದಿಸಿ.");
-      return;
-    }
+    if (!zone || !cat || !name || price <= 0) { toast("Zone, Category, ಹೆಸರು ಮತ್ತು ಬೆಲೆ ನಮೂದಿಸಿ."); return; }
 
     const { shopId, shopName } = resolveTargetShop(zone, cat);
     const items = getCatalog();
     items.unshift({
       id: "adm_" + cat + "_" + Date.now() + "_" + Math.floor(Math.random() * 99),
-      zone,
-      shopId,
-      shopName,
-      cat,
-      name,
+      zone, shopId, shopName, cat, name,
       pricePer500g: Math.round(price),
-      inStock: true,
-      img
+      inStock: true, img
     });
     saveCatalog(items);
     document.getElementById("admItemName").value = "";
@@ -1606,24 +1886,15 @@
       }
     });
 
-    if (!parsed.length) {
-      toast("ಸರಿಯಾದ ಫಾರ್ಮ್ಯಾಟ್ ಬಳಸಿ: ಹೆಸರು:ಬೆಲೆ (ಉದಾ: Fan Fitting:150)");
-      return;
-    }
+    if (!parsed.length) { toast("ಸರಿಯಾದ ಫಾರ್ಮ್ಯಾಟ್ ಬಳಸಿ: ಹೆಸರು:ಬೆಲೆ (ಉದಾ: Fan Fitting:150)"); return; }
 
     const { shopId, shopName } = resolveTargetShop(zone, cat);
     const items = getCatalog();
     parsed.reverse().forEach((p, idx) => {
       items.unshift({
         id: "adm_" + cat + "_" + Date.now() + "_" + idx,
-        zone,
-        shopId,
-        shopName,
-        cat,
-        name: p.name,
-        pricePer500g: p.price,
-        inStock: true,
-        img: ""
+        zone, shopId, shopName, cat, name: p.name,
+        pricePer500g: p.price, inStock: true, img: ""
       });
     });
 
@@ -1829,20 +2100,13 @@
 
     const m = calcOrdersMetrics(filteredOrders, cfg, rates);
     const activeAdIncome = ads.filter(a => a.active !== false).reduce((s, a) => s + Math.max(0, safeNum(a.fee, 0)), 0);
-    const netProfit = selectedDateFilter
-      ? m.orderNetProfit
-      : (m.itemProfit + activeAdIncome - m.deliveryPayout);
-
+    const netProfit = selectedDateFilter ? m.orderNetProfit : (m.itemProfit + activeAdIncome - m.deliveryPayout);
     const ridersOnDutyCount = riders.filter(r => getRiderLiveState(r, allOrders).isOnDuty).length;
 
     const dateBadge = document.getElementById("activeDateLabel");
-    if (dateBadge) {
-      dateBadge.textContent = selectedDateFilter ? `ದಿನಾಂಕ: ${selectedDateFilter}` : "ಎಲ್ಲಾ ದಿನಗಳು (All Dates)";
-    }
+    if (dateBadge) dateBadge.textContent = selectedDateFilter ? `ದಿನಾಂಕ: ${selectedDateFilter}` : "ಎಲ್ಲಾ ದಿನಗಳು (All Dates)";
     const periodEl = document.getElementById("mPeriodMode");
-    if (periodEl) {
-      periodEl.textContent = selectedDateFilter || "All Dates";
-    }
+    if (periodEl) periodEl.textContent = selectedDateFilter || "All Dates";
 
     document.getElementById("mOrders").textContent = String(m.count);
     document.getElementById("mGmv").textContent = "₹" + m.gmv;
@@ -1854,9 +2118,24 @@
     document.getElementById("mRidersDuty").textContent = ridersOnDutyCount + " / " + riders.length;
 
     renderDayWiseTable(allOrders, cfg, rates);
+    renderWithdrawalsSection();
     renderRiderLiveMonitor();
     renderJoinApplications();
     renderCouponsList();
+
+    const shopCatSel = document.getElementById("admShopCatInput");
+    if (shopCatSel) {
+      const prevSC = shopCatSel.value;
+      shopCatSel.innerHTML = cats.map(c => `<option value="${esc(c.key)}">${esc(c.icon)} ${esc(c.label)}</option>`).join("");
+      if (prevSC && [...shopCatSel.options].some(op => op.value === prevSC)) shopCatSel.value = prevSC;
+    }
+    const shopZoneSel = document.getElementById("admShopZoneInput");
+    if (shopZoneSel) {
+      const prevSZ = shopZoneSel.value;
+      shopZoneSel.innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
+      if (prevSZ && [...shopZoneSel.options].some(op => op.value === prevSZ)) shopZoneSel.value = prevSZ;
+    }
+    renderShopPinsList();
 
     document.getElementById("adsListBox").innerHTML = !ads.length
       ? "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Ads ಇಲ್ಲ.</p>"
