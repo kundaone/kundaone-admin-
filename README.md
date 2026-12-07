@@ -85,7 +85,7 @@
   <div class="header-inner">
     <div class="brand">
       <h1>🛡️ KundaFresh Master Admin</h1>
-      <small>Firebase RTDB Connected • Zone Shop Items & Services • Manual Assign • Rider Cash</small>
+      <small>Firebase RTDB Connected • Zone Shop Items & Services • Coupon Manager • Rider Cash</small>
     </div>
     <div style="display:flex; gap:6px; align-items:center;">
       <button type="button" id="adminSoundToggleBtn" class="btn btn-sm btn-success" onclick="toggleAdminAlertSound()">🔔 Sound ON</button>
@@ -150,6 +150,7 @@
     <button type="button" class="nav-btn active" onclick="openSection('sec-orders', this)">📦 Orders & Riders</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-rider-live', this)">🛵 Rider Live Duty, Cash & Manual Assign</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-join', this)">🤝 Join Us Apps <span id="joinPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-coupons', this)">🎟️ Coupon Manager</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-ads', this)">📺 Ads & Duration</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-items', this)">🐟 Add & Manage Items / Services</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-pricing', this)">💰 Header Time, Profit & Charges</button>
@@ -202,6 +203,42 @@
         </select>
       </div>
       <div id="joinAppsListBox" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div id="sec-coupons" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:1rem;">🎟️ Add New Coupon Code</h3>
+      <small style="color:var(--muted);">ಗ್ರಾಹಕರಿಗೆ Flat ₹ ಅಥವಾ Percentage (%) ರಿಯಾಯಿತಿ ಕೂಪನ್ ರಚಿಸಿ</small>
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>Coupon Code *</label>
+          <input type="text" id="cpnCode" placeholder="ಉದಾ: FRESH25 / FIRST50">
+        </div>
+        <div>
+          <label>Discount Type</label>
+          <select id="cpnType">
+            <option value="flat">💵 Flat ₹ OFF</option>
+            <option value="percent">📊 Percentage (% OFF)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Discount Value (₹ ಅಥವಾ %) *</label>
+          <input type="number" id="cpnValue" min="1" placeholder="ಉದಾ: 25 ಅಥವಾ 10">
+        </div>
+        <div>
+          <label>Min Order Value (₹ — ಐಚ್ಛಿಕ)</label>
+          <input type="number" id="cpnMinOrder" min="0" value="0" placeholder="ಉದಾ: 199">
+        </div>
+      </div>
+      <button type="button" class="btn btn-success" style="margin-top:12px; width:100%;" onclick="addCoupon()">+ Save & Publish Coupon</button>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1rem;">📋 Active & Paused Coupons</h3>
+      <div id="couponsListBox"></div>
     </div>
   </div>
 
@@ -428,6 +465,7 @@
   const ADS_KEY = "kundafresh_media_ads_v1";
   const AD_INQ_KEY = "kundafresh_ad_inquiries_v1";
   const JOIN_REQ_KEY = "kundafresh_join_requests_v1";
+  const COUPONS_KEY = "kundafresh_master_coupons_v1";
   const ZONES_KEY = "kundafresh_master_zones_v1";
   const RIDERS_KEY = "kundafresh_master_riders_v1";
   const CATS_KEY = "kundafresh_master_cats_v1";
@@ -477,6 +515,11 @@
       { name: "ರಾಗಿ ಹಪ್ಪಳ (Ragi Happala)", price: 75 }
     ]
   };
+
+  const DEFAULT_COUPONS = [
+    { id: "cpn_fresh25", code: "FRESH25", type: "flat", value: 25, minOrder: 0, active: true },
+    { id: "cpn_first50", code: "FIRST50", type: "flat", value: 50, minOrder: 0, active: true }
+  ];
 
   const DEFAULT_MEDIA_ADS = [
     { id: "m_ad_1", type: "image", src: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80", fee: 1000, durationSec: 4, active: true },
@@ -848,9 +891,9 @@
 
   async function pullAdminCloud(forceRender = false) {
     if (!forceRender && isUserTypingOrEditing()) return;
-    const [orders, catalog, shops, ads, inq, joinReqs, zones, riders, cats, config, rates] = await Promise.all([
+    const [orders, catalog, shops, ads, inq, joinReqs, coupons, zones, riders, cats, config, rates] = await Promise.all([
       rtdbGet("orders"), rtdbGet("catalog"), rtdbGet("shops"), rtdbGet("ads"), rtdbGet("ad_inquiries"), rtdbGet("join_requests"),
-      rtdbGet("zones"), rtdbGet("riders"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates")
+      rtdbGet("coupons"), rtdbGet("zones"), rtdbGet("riders"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates")
     ]);
     if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
     if (Array.isArray(catalog)) {
@@ -861,6 +904,7 @@
     if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
     if (Array.isArray(inq)) localStorage.setItem(AD_INQ_KEY, JSON.stringify(inq));
     if (Array.isArray(joinReqs)) localStorage.setItem(JOIN_REQ_KEY, JSON.stringify(joinReqs));
+    if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
     if (Array.isArray(zones)) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
     if (Array.isArray(riders)) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
     if (Array.isArray(cats) && cats.length) {
@@ -888,7 +932,7 @@
 
   function openSection(secId, btn) {
     unlockAudioContext();
-    ["sec-orders", "sec-rider-live", "sec-join", "sec-ads", "sec-items", "sec-pricing", "sec-zones", "sec-riders", "sec-cats"].forEach(id => {
+    ["sec-orders", "sec-rider-live", "sec-join", "sec-coupons", "sec-ads", "sec-items", "sec-pricing", "sec-zones", "sec-riders", "sec-cats"].forEach(id => {
       document.getElementById(id).style.display = id === secId ? "block" : "none";
     });
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -903,6 +947,97 @@
   function writeList(key, arr, cloudPath) {
     localStorage.setItem(key, JSON.stringify(arr));
     if (cloudPath) rtdbPut(cloudPath, arr);
+  }
+
+  function getCoupons() {
+    return readList(COUPONS_KEY, DEFAULT_COUPONS).filter(Boolean);
+  }
+
+  function addCoupon() {
+    unlockAudioContext();
+    const code = (document.getElementById("cpnCode")?.value || "").trim().toUpperCase().replace(/\s+/g, "");
+    const type = document.getElementById("cpnType")?.value || "flat";
+    const value = Math.max(0, safeNum(document.getElementById("cpnValue")?.value, 0));
+    const minOrder = Math.max(0, safeNum(document.getElementById("cpnMinOrder")?.value, 0));
+
+    if (!code || value <= 0) {
+      toast("ಸರಿಯಾದ Coupon Code ಮತ್ತು Discount Value ನಮೂದಿಸಿ.");
+      return;
+    }
+    if (type === "percent" && value > 90) {
+      toast("Percentage discount 90% ಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಬೇಕು.");
+      return;
+    }
+
+    const list = getCoupons();
+    const existingIdx = list.findIndex(c => String(c.code || "").toUpperCase() === code);
+    const couponObj = {
+      id: existingIdx >= 0 ? list[existingIdx].id : ("cpn_" + Date.now()),
+      code,
+      type,
+      value,
+      minOrder,
+      active: true
+    };
+
+    if (existingIdx >= 0) list[existingIdx] = couponObj;
+    else list.unshift(couponObj);
+
+    writeList(COUPONS_KEY, list, "coupons");
+    document.getElementById("cpnCode").value = "";
+    document.getElementById("cpnValue").value = "";
+    document.getElementById("cpnMinOrder").value = "0";
+    renderCouponsList();
+    toast(`Coupon '${code}' ಸೇವ್ ಆಗಿದೆ!`);
+  }
+
+  function toggleCouponActive(id) {
+    unlockAudioContext();
+    const list = getCoupons();
+    const c = list.find(x => x && x.id === id);
+    if (!c) return;
+    c.active = c.active === false ? true : false;
+    writeList(COUPONS_KEY, list, "coupons");
+    renderCouponsList();
+    toast(`${c.code} — ${c.active ? "ACTIVE" : "PAUSED"}`);
+  }
+
+  function deleteCoupon(id) {
+    unlockAudioContext();
+    if (!confirm("ಈ Coupon ತೆಗೆದುಹಾಕಬೇಕೇ?")) return;
+    const list = getCoupons().filter(x => x && x.id !== id);
+    writeList(COUPONS_KEY, list, "coupons");
+    renderCouponsList();
+    toast("Coupon ತೆಗೆದುಹಾಕಲಾಗಿದೆ.");
+  }
+
+  function renderCouponsList() {
+    const box = document.getElementById("couponsListBox");
+    if (!box) return;
+    const list = getCoupons();
+    if (!list.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Coupons ಇಲ್ಲ.</p>";
+      return;
+    }
+    box.innerHTML = list.map(c => {
+      const isActive = c.active !== false;
+      const discText = c.type === "percent" ? `${safeNum(c.value, 0)}% OFF` : `₹${safeNum(c.value, 0)} OFF`;
+      const minText = safeNum(c.minOrder, 0) > 0 ? ` • Min Order: ₹${safeNum(c.minOrder, 0)}` : "";
+      return `
+        <div class="list-row row-flex">
+          <div>
+            <b>🎟️ ${esc(c.code)}</b>
+            <span class="pill live" style="margin-left:4px;">${esc(discText)}</span>
+            <span class="pill ${isActive ? "live" : "soon"}" style="margin-left:4px;">${isActive ? "ACTIVE" : "PAUSED"}</span><br>
+            <small style="color:var(--muted);">Type: ${c.type === "percent" ? "Percentage (%)" : "Flat (₹)"}${esc(minText)}</small>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm ${isActive ? "btn-accent" : "btn-success"}" onclick="toggleCouponActive('${esc(c.id)}')">${isActive ? "Pause" : "Activate"}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteCoupon('${esc(c.id)}')">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function getCats() {
@@ -1721,6 +1856,7 @@
     renderDayWiseTable(allOrders, cfg, rates);
     renderRiderLiveMonitor();
     renderJoinApplications();
+    renderCouponsList();
 
     document.getElementById("adsListBox").innerHTML = !ads.length
       ? "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Ads ಇಲ್ಲ.</p>"
