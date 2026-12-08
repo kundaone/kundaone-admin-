@@ -20,6 +20,8 @@
     .alert-ring-banner { padding: 11px 14px; border-radius: 12px; background: #fef08a; color: #713f12; border: 2px solid #eab308; font-size: 0.86rem; font-weight: 900; margin-bottom: 12px; display: none; cursor: pointer; animation: pulseAlert 1s infinite alternate; }
     @keyframes pulseAlert { from { transform: scale(1); } to { transform: scale(1.015); } }
 
+    .payment-success-banner { padding: 12px 14px; border-radius: 12px; background: #dcfce7; color: #166534; border: 2px solid #16a34a; font-size: 0.9rem; font-weight: 900; margin-bottom: 12px; display: none; }
+
     .date-bar { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .date-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .date-controls input[type="date"] { width: auto; padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; border: 1.5px solid var(--border); }
@@ -108,6 +110,10 @@
 </header>
 
 <div class="container">
+  <div id="adminPaymentSuccessBanner" class="payment-success-banner" onclick="this.style.display='none'">
+    ✅ Payment Success! Wallet ಬ್ಯಾಲೆನ್ಸ್ ₹0 ಆಗಿದೆ. (Click to hide)
+  </div>
+
   <div id="adminAlertBanner" class="alert-ring-banner" onclick="stopAdminVisualAlert()">
     🚨 ಹೊಸ ಆರ್ಡರ್ / Join Us ಅರ್ಜಿ / Ready for Pickup / Withdraw / Ad Inquiry ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
   </div>
@@ -185,7 +191,7 @@
     </div>
   </div>
 
-  <!-- 1B. ITEMS MANAGER (NEWLY ADDED) -->
+  <!-- 1B. ITEMS MANAGER -->
   <div id="sec-items" class="sec-pane" style="display:none;">
     <div class="card">
       <h3 style="font-size:1rem;">➕ Add New Item / Product</h3>
@@ -346,13 +352,43 @@
     </div>
   </div>
 
-  <!-- 5. WITHDRAWALS -->
+  <!-- 5. WITHDRAWALS (ADMIN ONLY MANUAL ENTRY + PAID -> WALLET ₹0 + PAYMENT SUCCESS) -->
   <div id="sec-withdraws" class="sec-pane" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:1rem;">➕ WhatsApp Withdraw Entry (User / Delivery Boy)</h3>
+      <small style="color:var(--muted); display:block; margin-top:3px;">
+        WhatsApp ಗೆ ಬಂದ Withdraw ವಿವರವನ್ನು ಇಲ್ಲಿ ಸೇರಿಸಿ. ಹಣ ಕಳುಹಿಸಿದ ನಂತರ <b>Paid</b> ಒತ್ತಿದರೆ Wallet <b>₹0</b> ಆಗಿ <b>Payment Success</b> ತೋರಿಸುತ್ತದೆ.
+      </small>
+      <div class="grid-3" style="margin-top:8px;">
+        <div>
+          <label>ವಿಭಾಗ (Role)</label>
+          <select id="adminWdRole">
+            <option value="USER">👤 User</option>
+            <option value="RIDER">🛵 Delivery Boy</option>
+            <option value="OWNER">🏪 Shop Owner</option>
+          </select>
+        </div>
+        <div>
+          <label>ಹೆಸರು / ID *</label>
+          <input type="text" id="adminWdName" placeholder="ಉದಾ: ರಮೇಶ್ / KF-R01">
+        </div>
+        <div>
+          <label>ಮೊತ್ತ (₹) *</label>
+          <input type="number" id="adminWdAmount" min="1" placeholder="ಉದಾ: 200">
+        </div>
+      </div>
+      <div style="margin-top:6px;">
+        <label>UPI ID ಅಥವಾ Bank ವಿವರ *</label>
+        <input type="text" id="adminWdDest" placeholder="ಉದಾ: 9108151310@ybl ಅಥವಾ SBI Acc...">
+      </div>
+      <button type="button" class="btn btn-success" style="width:100%; margin-top:10px;" onclick="addManualWithdrawInAdmin()">+ Add Withdraw Request</button>
+    </div>
+
     <div class="card">
       <div class="row-flex">
         <div>
-          <h3 style="font-size:1rem;">💸 All Withdraw Requests (Customer, Shop Owner & Rider)</h3>
-          <small style="color:var(--muted);">UPI ಅಥವಾ Bank Account ಗೆ ಹಣ ವರ್ಗಾಯಿಸಿದ ನಂತರ <b>Mark Paid</b> ಒತ್ತಿ.</small>
+          <h3 style="font-size:1rem;">💸 All Withdraw Requests & Wallet Status</h3>
+          <small style="color:var(--muted);"><b>Paid</b> ಒತ್ತಿದ ತಕ್ಷಣ ಆ ಬಳಕೆದಾರನ Wallet <b>₹0</b> ಆಗಿ <b>Payment Success</b> ಎಂದು ಬರುತ್ತದೆ.</small>
         </div>
       </div>
       <div id="adminWithdrawsListBox" style="margin-top:8px;"></div>
@@ -487,9 +523,11 @@
   const AD_INQ_KEY = "kundaone_ad_inquiries_v1";
   const JOIN_APPS_KEY = "kundaone_join_apps_v1";
   const JOIN_REQ_KEY = "kundaone_join_requests_v1";
-  const USER_WD_KEY = "kundaone_user_withdraws_v1";
-  const OWNER_WD_KEY = "kundaone_owner_withdraws_v1";
-  const RIDER_WD_KEY = "kundaone_rider_withdraws_v1";
+
+  const USER_WD_KEYS = ["kundaone_user_withdraws_v1", "kundafresh_user_withdraws_v1", "kundaone_withdraw_requests_v1"];
+  const OWNER_WD_KEYS = ["kundaone_owner_withdraws_v1", "kundafresh_owner_withdraws_v1"];
+  const RIDER_WD_KEYS = ["kundafresh_rider_withdraws_v1", "kundaone_rider_withdraws_v1"];
+
   const REFER_EARN_KEY = "kundaone_refer_earnings_v1";
   const RATE_KEY = "kundaone_rider_rates_v1";
   const CONFIG_KEY = "kundaone_master_config_v1";
@@ -586,6 +624,28 @@
     return [];
   }
 
+  function readMergedFromKeys(keysList) {
+    let acc = [];
+    keysList.forEach(k => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(k) || "[]");
+        acc = mergeById(acc, normalizeRtdbArray(raw), "id");
+      } catch (e) {}
+    });
+    return acc;
+  }
+
+  function writeToAllKeys(keysList, arr) {
+    keysList.forEach(k => {
+      localStorage.setItem(k, JSON.stringify(arr));
+    });
+  }
+
+  function isPendingStatus(st) {
+    const s = String(st || "").trim().toLowerCase();
+    return !s || s === "pending" || s === "pending verification" || s === "sent via whatsapp";
+  }
+
   function safeNum(v, fallback = 0) {
     const n = Number(v);
     return Number.isFinite(n) ? n : fallback;
@@ -674,6 +734,13 @@
     if (b) b.style.display = "none";
   }
 
+  function showPaymentSuccessBanner(whoLabel, amount) {
+    const banner = document.getElementById("adminPaymentSuccessBanner");
+    if (!banner) return;
+    banner.textContent = `✅ Payment Success! ${whoLabel} — ₹${amount} ಪಾವತಿಯಾಗಿದೆ • Wallet Balance: ₹0 (Click to hide)`;
+    banner.style.display = "block";
+  }
+
   function checkAndTriggerAdminEventsAlert(orders, userWd, ownerWd, riderWd, adInq, joinApps) {
     const keys = [];
     const messages = [];
@@ -690,21 +757,21 @@
     });
 
     (Array.isArray(userWd) ? userWd : []).forEach(w => {
-      if (w && w.id && (!w.status || w.status === "Pending")) {
+      if (w && w.id && isPendingStatus(w.status)) {
         keys.push(`UWD_${w.id}`);
-        messages.push(`Customer Withdraw ₹${safeNum(w.amount, 0)}`);
+        messages.push(`User Withdraw ₹${safeNum(w.amount, 0)}`);
       }
     });
 
     (Array.isArray(ownerWd) ? ownerWd : []).forEach(w => {
-      if (w && w.id && (!w.status || w.status === "Pending")) {
+      if (w && w.id && isPendingStatus(w.status)) {
         keys.push(`OWD_${w.id}`);
         messages.push(`Owner Withdraw ₹${safeNum(w.amount, 0)}`);
       }
     });
 
     (Array.isArray(riderWd) ? riderWd : []).forEach(w => {
-      if (w && w.id && (!w.status || w.status === "Pending")) {
+      if (w && w.id && isPendingStatus(w.status)) {
         keys.push(`RWD_${w.id}`);
         messages.push(`Rider Withdraw ₹${safeNum(w.amount, 0)}`);
       }
@@ -718,8 +785,7 @@
     });
 
     (Array.isArray(joinApps) ? joinApps : []).forEach(j => {
-      const st = String(j && j.status || "Pending");
-      if (j && j.id && (st === "Pending" || st === "Pending Verification")) {
+      if (j && j.id && isPendingStatus(j.status)) {
         keys.push(`JOIN_${j.id}`);
         messages.push(`Join App (${j.name || j.roleLabel || "Partner"})`);
       }
@@ -967,9 +1033,9 @@
     if (config && typeof config === "object") localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
     if (riderLocs && typeof riderLocs === "object") riderLocationsMap = riderLocs;
-    if (Array.isArray(userWd)) localStorage.setItem(USER_WD_KEY, JSON.stringify(userWd));
-    if (Array.isArray(ownerWd)) localStorage.setItem(OWNER_WD_KEY, JSON.stringify(ownerWd));
-    if (Array.isArray(riderWd)) localStorage.setItem(RIDER_WD_KEY, JSON.stringify(riderWd));
+    if (Array.isArray(userWd)) writeToAllKeys(USER_WD_KEYS, userWd);
+    if (Array.isArray(ownerWd)) writeToAllKeys(OWNER_WD_KEYS, ownerWd);
+    if (Array.isArray(riderWd)) writeToAllKeys(RIDER_WD_KEYS, riderWd);
     if (Array.isArray(refEarn)) localStorage.setItem(REFER_EARN_KEY, JSON.stringify(refEarn));
 
     syncReferralsWithOrders();
@@ -992,7 +1058,7 @@
 
   async function pushAllAdminCloud() {
     if (!RTDB_BASE) {
-      toast("ℹ️ Cloud URL ಖಾಲಿಯಾಗಿದೆ — Local ಡೇಟಾ ಸೇವ್ ಆಗಿದೆ.");
+      toast("ℹ️ Local ಡೇಟಾ ಸೇವ್ ಆಗಿದೆ.");
       return;
     }
     const jApps = getJoinApps();
@@ -1213,19 +1279,74 @@
   }
 
   function getUserWithdraws() {
-    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(USER_WD_KEY) || "[]")); } catch (e) { return []; }
+    return readMergedFromKeys(USER_WD_KEYS);
   }
-  function saveUserWithdraws(a) { localStorage.setItem(USER_WD_KEY, JSON.stringify(a)); rtdbPut("user_withdraws", a); }
+  function saveUserWithdraws(a) {
+    writeToAllKeys(USER_WD_KEYS, a);
+    rtdbPut("user_withdraws", a);
+  }
 
   function getOwnerWithdraws() {
-    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(OWNER_WD_KEY) || "[]")); } catch (e) { return []; }
+    return readMergedFromKeys(OWNER_WD_KEYS);
   }
-  function saveOwnerWithdraws(a) { localStorage.setItem(OWNER_WD_KEY, JSON.stringify(a)); rtdbPut("owner_withdraws", a); }
+  function saveOwnerWithdraws(a) {
+    writeToAllKeys(OWNER_WD_KEYS, a);
+    rtdbPut("owner_withdraws", a);
+  }
 
   function getRiderWithdraws() {
-    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(RIDER_WD_KEY) || "[]")); } catch (e) { return []; }
+    return readMergedFromKeys(RIDER_WD_KEYS);
   }
-  function saveRiderWithdraws(a) { localStorage.setItem(RIDER_WD_KEY, JSON.stringify(a)); rtdbPut("rider_withdraws", a); }
+  function saveRiderWithdraws(a) {
+    writeToAllKeys(RIDER_WD_KEYS, a);
+    rtdbPut("rider_withdraws", a);
+  }
+
+  function addManualWithdrawInAdmin() {
+    const role = document.getElementById("adminWdRole").value;
+    const whoName = (document.getElementById("adminWdName").value || "").trim();
+    const amt = Math.max(1, safeNum(document.getElementById("adminWdAmount").value, 0));
+    const dest = (document.getElementById("adminWdDest").value || "").trim();
+
+    if (!whoName || !amt || !dest) {
+      toast("ಹೆಸರು/ID, ಮೊತ್ತ ಮತ್ತು UPI/Bank ವಿವರ ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const reqObj = {
+      id: "WD_" + Date.now(),
+      amount: amt,
+      method: dest.includes("@") ? "UPI" : "Bank / UPI",
+      destSummary: dest,
+      status: "Pending",
+      createdAt: new Date().toLocaleString()
+    };
+
+    if (role === "RIDER") {
+      reqObj.riderCode = whoName;
+      reqObj.riderName = whoName;
+      const list = getRiderWithdraws();
+      list.unshift(reqObj);
+      saveRiderWithdraws(list);
+    } else if (role === "OWNER") {
+      reqObj.shopName = whoName;
+      reqObj.ownerName = whoName;
+      const list = getOwnerWithdraws();
+      list.unshift(reqObj);
+      saveOwnerWithdraws(list);
+    } else {
+      reqObj.userName = whoName;
+      const list = getUserWithdraws();
+      list.unshift(reqObj);
+      saveUserWithdraws(list);
+    }
+
+    document.getElementById("adminWdName").value = "";
+    document.getElementById("adminWdAmount").value = "";
+    document.getElementById("adminWdDest").value = "";
+    renderAllWithdraws();
+    toast(`Withdraw ₹${amt} (${whoName}) ಸೇರಿಸಲಾಗಿದೆ!`);
+  }
 
   function getReferEarnings() {
     try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(REFER_EARN_KEY) || "[]")); } catch (e) { return []; }
@@ -1408,31 +1529,51 @@
   }
 
   async function setWithdrawStatus(kind, id, status) {
+    let targetItem = null;
     if (kind === "USER") {
       const list = getUserWithdraws();
-      const w = list.find(x => x && x.id === id);
+      const w = list.find(x => x && String(x.id) === String(id));
       if (!w) return;
       w.status = status;
+      w.walletBalance = status === "Paid" ? 0 : w.walletBalance;
+      w.paymentMessage = status === "Paid" ? "Payment Success" : "";
+      w.paidAt = status === "Paid" ? new Date().toLocaleString() : "";
       w.updatedAt = new Date().toLocaleString();
+      targetItem = { ...w, roleLabel: "👤 User", who: w.userName || "User" };
       saveUserWithdraws(list);
       await rtdbPut("kundaone_withdraw_requests_v1", list);
     } else if (kind === "OWNER") {
       const list = getOwnerWithdraws();
-      const w = list.find(x => x && x.id === id);
+      const w = list.find(x => x && String(x.id) === String(id));
       if (!w) return;
       w.status = status;
+      w.walletBalance = status === "Paid" ? 0 : w.walletBalance;
+      w.paymentMessage = status === "Paid" ? "Payment Success" : "";
+      w.paidAt = status === "Paid" ? new Date().toLocaleString() : "";
       w.updatedAt = new Date().toLocaleString();
+      targetItem = { ...w, roleLabel: "🏪 Shop Owner", who: w.shopName || w.ownerName || "Owner" };
       saveOwnerWithdraws(list);
     } else if (kind === "RIDER") {
       const list = getRiderWithdraws();
-      const w = list.find(x => x && x.id === id);
+      const w = list.find(x => x && String(x.id) === String(id));
       if (!w) return;
       w.status = status;
+      w.walletBalance = status === "Paid" ? 0 : w.walletBalance;
+      w.paymentMessage = status === "Paid" ? "Payment Success" : "";
+      w.paidAt = status === "Paid" ? new Date().toLocaleString() : "";
       w.updatedAt = new Date().toLocaleString();
+      targetItem = { ...w, roleLabel: "🛵 Delivery Boy", who: w.riderCode || w.riderName || "Rider" };
       saveRiderWithdraws(list);
     }
+
     renderAllWithdraws();
-    toast(`Withdraw #${id} → ${status}`);
+
+    if (status === "Paid" && targetItem) {
+      showPaymentSuccessBanner(`${targetItem.roleLabel} (${targetItem.who})`, safeNum(targetItem.amount, 0));
+      toast(`✅ Payment Success! ${targetItem.who} Wallet ಈಗ ₹0 ಆಗಿದೆ.`);
+    } else {
+      toast(`Withdraw #${id} → ${status}`);
+    }
   }
 
   function addZone() {
@@ -1903,12 +2044,12 @@
   }
 
   function renderAllWithdraws() {
-    const userWd = getUserWithdraws().filter(Boolean).map(w => ({ ...w, kind: "USER", roleLabel: "👤 Customer", who: `${w.userName || "Customer"} (${w.userPhone || ""})` }));
+    const userWd = getUserWithdraws().filter(Boolean).map(w => ({ ...w, kind: "USER", roleLabel: "👤 User", who: `${w.userName || "User"} (${w.userPhone || ""})` }));
     const ownerWd = getOwnerWithdraws().filter(Boolean).map(w => ({ ...w, kind: "OWNER", roleLabel: "🏪 Shop Owner", who: `${w.shopName || w.shopId || "Shop"} • ${w.ownerName || ""} (${w.ownerPhone || ""})` }));
-    const riderWd = getRiderWithdraws().filter(Boolean).map(w => ({ ...w, kind: "RIDER", roleLabel: "🛵 Rider", who: `${w.riderName || w.riderId || "Rider"} (${w.riderPhone || ""})` }));
+    const riderWd = getRiderWithdraws().filter(Boolean).map(w => ({ ...w, kind: "RIDER", roleLabel: "🛵 Delivery Boy", who: `${w.riderCode || ""} ${w.riderName || w.riderId || "Rider"} (${w.riderPhone || ""})` }));
 
     const all = [...userWd, ...ownerWd, ...riderWd];
-    const pendingCount = all.filter(w => !w.status || w.status === "Pending").length;
+    const pendingCount = all.filter(w => isPendingStatus(w.status)).length;
     const badge = document.getElementById("wdPendingBadge");
     if (badge) badge.textContent = String(pendingCount);
 
@@ -1921,7 +2062,10 @@
 
     box.innerHTML = all.map(w => {
       const st = w.status || "Pending";
-      const cls = st === "Paid" ? "done" : st === "Rejected" ? "blocked" : "";
+      const isPaid = st === "Paid";
+      const cls = isPaid ? "done" : st === "Rejected" ? "blocked" : "";
+      const walletText = isPaid ? "Wallet: ₹0 • Payment Success" : `Wallet After Pay: ₹0`;
+
       return `
         <div class="list-row">
           <div class="row-flex">
@@ -1929,14 +2073,14 @@
               <span class="pill delivery">${esc(w.roleLabel)}</span>
               <b style="margin-left:4px;">₹${safeNum(w.amount, 0)}</b> • <span>${esc(w.who)}</span>
             </div>
-            <span class="pill ${cls}">${esc(st)}</span>
+            <span class="pill ${cls}">${isPaid ? "Payment Success (Paid)" : esc(st)}</span>
           </div>
           <small style="color:var(--muted); display:block; margin-top:4px;">
-            ID: <b>${esc(w.id)}</b> • Method: <b>${esc(w.method || "UPI")}</b> • <b>${esc(w.destSummary || "")}</b> • ${esc(w.createdAt || "")}
+            ID: <b>${esc(w.id)}</b> • <b>${esc(w.destSummary || "")}</b> • <b style="color:${isPaid ? "#166534" : "#0f172a"};">${esc(walletText)}</b> • ${esc(w.createdAt || "")} ${w.paidAt ? `• Paid: ${esc(w.paidAt)}` : ""}
           </small>
           <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-            ${st !== "Paid" ? `<button type="button" class="btn btn-sm btn-success" onclick="setWithdrawStatus('${w.kind}', '${esc(w.id)}', 'Paid')">✓ Mark Paid</button>` : ""}
-            ${st === "Pending" ? `<button type="button" class="btn btn-sm btn-danger" onclick="setWithdrawStatus('${w.kind}', '${esc(w.id)}', 'Rejected')">✕ Reject</button>` : ""}
+            ${!isPaid ? `<button type="button" class="btn btn-sm btn-success" onclick="setWithdrawStatus('${w.kind}', '${esc(w.id)}', 'Paid')">✓ Paid</button>` : ""}
+            ${st !== "Rejected" && !isPaid ? `<button type="button" class="btn btn-sm btn-danger" onclick="setWithdrawStatus('${w.kind}', '${esc(w.id)}', 'Rejected')">✕ Reject</button>` : ""}
           </div>
         </div>
       `;
@@ -1974,10 +2118,7 @@
 
   function renderJoinApps() {
     const list = getJoinApps().filter(Boolean);
-    const pendingCount = list.filter(x => {
-      const s = String(x.status || "Pending");
-      return s === "Pending" || s === "Pending Verification";
-    }).length;
+    const pendingCount = list.filter(x => isPendingStatus(x.status)).length;
     const badge = document.getElementById("joinPendingBadge");
     if (badge) badge.textContent = String(pendingCount);
 
