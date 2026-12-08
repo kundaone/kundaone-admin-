@@ -96,7 +96,7 @@
       </div>
       <div>
         <h1>Kunda<span>One</span> Master Admin</h1>
-        <small>Everything You Need. One App. • OTP Tracking • Firebase RTDB</small>
+        <small>Everything You Need. One App. • Join Apps • Rider PIN & OTP • Shop PIN</small>
       </div>
     </div>
     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -109,7 +109,7 @@
 
 <div class="container">
   <div id="adminAlertBanner" class="alert-ring-banner" onclick="stopAdminVisualAlert()">
-    🚨 ಹೊಸ ಆರ್ಡರ್ / Ready for Pickup / Withdraw / Ad Inquiry ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
+    🚨 ಹೊಸ ಆರ್ಡರ್ / Join Us ಅರ್ಜಿ / Ready for Pickup / Withdraw / Ad Inquiry ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
   </div>
 
   <div class="date-bar">
@@ -161,11 +161,11 @@
 
   <div class="nav-pills">
     <button type="button" class="nav-btn active" onclick="openSection('sec-orders', this)">📦 Orders & OTP</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-join', this)">🤝 Join Us Apps <span id="joinPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-rider-live', this)">🛵 Delivery Boy, PIN, Cash & Assign</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-shop-pins', this)">🔐 Shop ID & PIN</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-withdraws', this)">💸 Withdrawals <span id="wdPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-referrals', this)">🎁 Referrals (₹25) <span id="refEarnedBadge" class="pill live" style="margin-left:3px;">0</span></button>
-    <button type="button" class="nav-btn" onclick="openSection('sec-shop-pins', this)">🔐 Shop ID & PIN</button>
-    <button type="button" class="nav-btn" onclick="openSection('sec-rider-live', this)">🛵 Rider Live Duty, Cash & Manual Assign</button>
-    <button type="button" class="nav-btn" onclick="openSection('sec-join', this)">🤝 Join Us Apps <span id="joinPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-coupons', this)">🎟️ Coupon Manager</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-ads', this)">📺 Ads & Ad Leads</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-zones', this)">📍 Zones</button>
@@ -173,7 +173,7 @@
     <button type="button" class="nav-btn" onclick="openSection('sec-finance', this)">💰 Charges & Profit</button>
   </div>
 
-  <!-- 1. ORDERS -->
+  <!-- 1. ORDERS & OTP -->
   <div id="sec-orders" class="sec-pane">
     <div class="card">
       <div class="row-flex">
@@ -184,33 +184,57 @@
     </div>
   </div>
 
-  <!-- WITHDRAWALS -->
-  <div id="sec-withdraws" class="sec-pane" style="display:none;">
+  <!-- 2. JOIN US APPLICATIONS -->
+  <div id="sec-join" class="sec-pane" style="display:none;">
     <div class="card">
       <div class="row-flex">
         <div>
-          <h3 style="font-size:1rem;">💸 All Withdraw Requests (Customer, Shop Owner & Rider)</h3>
-          <small style="color:var(--muted);">UPI ಅಥವಾ Bank Account ಗೆ ಹಣ ವರ್ಗಾಯಿಸಿದ ನಂತರ <b>Mark Paid</b> ಒತ್ತಿ.</small>
+          <h3 style="font-size:1rem;">🤝 Join Us Applications (Shop Owner & Delivery Boy)</h3>
+          <small style="color:var(--muted);">ಇಂದು ಮತ್ತು ನಿನ್ನೆ ಸಲ್ಲಿಕೆಯಾದ ಎಲ್ಲಾ ಅರ್ಜಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ</small>
         </div>
+        <button type="button" class="btn btn-sm btn-blue" onclick="pullAdminCloud(true)">🔄 Refresh Apps</button>
       </div>
-      <div id="adminWithdrawsListBox" style="margin-top:8px;"></div>
+      <div id="joinAppsListBox" style="margin-top:8px;"></div>
     </div>
   </div>
 
-  <!-- REFERRALS -->
-  <div id="sec-referrals" class="sec-pane" style="display:none;">
+  <!-- 3. DELIVERY BOY ADD, PIN, LIVE DUTY, CASH & MANUAL ASSIGN -->
+  <div id="sec-rider-live" class="sec-pane" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:1rem;">➕ Add New Delivery Boy & Login PIN</h3>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label>Rider Code / Name *</label>
+          <input type="text" id="newRiderCode" placeholder="ಉದಾ: KO-R04 / ರಮೇಶ್">
+        </div>
+        <div>
+          <label>Login PIN (4–6 ಅಂಕಿ) *</label>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="newRiderPin" maxlength="6" placeholder="ಉದಾ: 4444">
+            <button type="button" class="btn btn-sm btn-blue" onclick="fillRandomRiderPin()">🎲</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Zone *</label>
+          <select id="newRiderZone"></select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button type="button" class="btn btn-success" style="width:100%;" onclick="addRider()">+ Add Delivery Boy</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="row-flex">
-        <div>
-          <h3 style="font-size:1rem;">🎁 Customer Referral Bonus Tracking (₹25 / Delivered Order)</h3>
-          <small style="color:var(--muted);">ಸ್ನೇಹಿತರು Referral Code ಹಾಕಿ ಆರ್ಡರ್ ಮಾಡಿ <b>Delivered</b> ಆದಾಗ ಮಾತ್ರ ₹25 Bonus ಕನ್ಫರ್ಮ್ ಆಗುತ್ತದೆ.</small>
-        </div>
+        <h3 style="font-size:1rem;">🛵 Live Rider Duty, PIN, Cash Collected, Distance Payout & Manual Order Assign</h3>
       </div>
-      <div id="adminReferralsListBox" style="margin-top:8px;"></div>
+      <div id="ridersListBox"></div>
     </div>
   </div>
 
-  <!-- SHOP ID & PIN MANAGER -->
+  <!-- 4. SHOP ID & PIN MANAGER -->
   <div id="sec-shop-pins" class="sec-pane" style="display:none;">
     <div class="card">
       <h3 style="font-size:1rem;">🔐 Shop Owner ID & Access PIN Generator</h3>
@@ -249,7 +273,7 @@
           <select id="newShopZoneSelect"></select>
         </div>
         <div>
-          <label>Access PIN (4-6 ಅಂಕಿ) *</label>
+          <label>Access PIN (4–6 ಅಂಕಿ) *</label>
           <div style="display:flex; gap:5px;">
             <input type="text" id="newShopPinInput" maxlength="8" placeholder="4821">
             <button type="button" class="btn btn-sm btn-blue" onclick="fillRandomPin()">🎲</button>
@@ -268,50 +292,33 @@
     </div>
   </div>
 
-  <!-- 2. RIDER LIVE DUTY, CASH & MANUAL ASSIGN -->
-  <div id="sec-rider-live" class="sec-pane" style="display:none;">
-    <div class="card">
-      <h3 style="font-size:1rem;">➕ Add New Delivery Partner</h3>
-      <div class="grid-2" style="margin-top:6px;">
-        <div>
-          <label>Rider Code *</label>
-          <input type="text" id="newRiderCode" placeholder="ಉದಾ: KO-R04">
-        </div>
-        <div>
-          <label>Login PIN (4 ಅಂಕಿ) *</label>
-          <input type="text" id="newRiderPin" maxlength="6" placeholder="ಉದಾ: 4444">
-        </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label>Zone *</label>
-          <select id="newRiderZone"></select>
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button type="button" class="btn btn-success" style="width:100%;" onclick="addRider()">+ Add Rider</button>
-        </div>
-      </div>
-    </div>
-
+  <!-- 5. WITHDRAWALS -->
+  <div id="sec-withdraws" class="sec-pane" style="display:none;">
     <div class="card">
       <div class="row-flex">
-        <h3 style="font-size:1rem;">🛵 Live Rider Duty, Cash Collected, Distance Payout & Manual Order Assign</h3>
+        <div>
+          <h3 style="font-size:1rem;">💸 All Withdraw Requests (Customer, Shop Owner & Rider)</h3>
+          <small style="color:var(--muted);">UPI ಅಥವಾ Bank Account ಗೆ ಹಣ ವರ್ಗಾಯಿಸಿದ ನಂತರ <b>Mark Paid</b> ಒತ್ತಿ.</small>
+        </div>
       </div>
-      <div id="ridersListBox"></div>
+      <div id="adminWithdrawsListBox" style="margin-top:8px;"></div>
     </div>
   </div>
 
-  <!-- 3. JOIN US APPLICATIONS -->
-  <div id="sec-join" class="sec-pane" style="display:none;">
+  <!-- 6. REFERRALS -->
+  <div id="sec-referrals" class="sec-pane" style="display:none;">
     <div class="card">
       <div class="row-flex">
-        <h3 style="font-size:1rem;">🤝 Join Us Applications</h3>
+        <div>
+          <h3 style="font-size:1rem;">🎁 Customer Referral Bonus Tracking (₹25 / Delivered Order)</h3>
+          <small style="color:var(--muted);">ಸ್ನೇಹಿತರು Referral Code ಹಾಕಿ ಆರ್ಡರ್ ಮಾಡಿ <b>Delivered</b> ಆದಾಗ ಮಾತ್ರ ₹25 Bonus ಕನ್ಫರ್ಮ್ ಆಗುತ್ತದೆ.</small>
+        </div>
       </div>
-      <div id="joinAppsListBox" style="margin-top:8px;"></div>
+      <div id="adminReferralsListBox" style="margin-top:8px;"></div>
     </div>
   </div>
 
-  <!-- 4. COUPON MANAGER -->
+  <!-- 7. COUPON MANAGER -->
   <div id="sec-coupons" class="sec-pane" style="display:none;">
     <div class="card">
       <h3 style="font-size:1rem;">🎟️ Add New Coupon Code</h3>
@@ -331,7 +338,7 @@
     </div>
   </div>
 
-  <!-- 5. MEDIA ADS & INQUIRIES -->
+  <!-- 8. MEDIA ADS & INQUIRIES -->
   <div id="sec-ads" class="sec-pane" style="display:none;">
     <div class="card">
       <h3 style="font-size:1rem;">📺 Add Image / Video Banner Ad</h3>
@@ -349,7 +356,7 @@
     <div class="card"><h3 style="font-size:1rem;">📢 Ad Leads & User Commission (₹200)</h3><div id="adInqListBox"></div></div>
   </div>
 
-  <!-- 6. ZONES MANAGER -->
+  <!-- 9. ZONES MANAGER -->
   <div id="sec-zones" class="sec-pane" style="display:none;">
     <div class="card">
       <h3 style="font-size:1rem;">📍 Delivery & Service Zones</h3>
@@ -365,7 +372,7 @@
     </div>
   </div>
 
-  <!-- 7. CATEGORIES MANAGER -->
+  <!-- 10. CATEGORIES MANAGER -->
   <div id="sec-cats" class="sec-pane" style="display:none;">
     <div class="card">
       <h3 style="font-size:1rem;">🗂️ Categories (LIVE vs COMING SOON)</h3>
@@ -383,7 +390,7 @@
     </div>
   </div>
 
-  <!-- 8. CHARGES & PROFIT -->
+  <!-- 11. CHARGES & PROFIT -->
   <div id="sec-finance" class="sec-pane" style="display:none;">
     <div class="card">
       <h3 style="font-size:1rem;">💰 Delivery Charges & Profit Configuration</h3>
@@ -423,6 +430,7 @@
   const ADS_KEY = "kundafresh_media_ads_v1";
   const AD_INQ_KEY = "kundafresh_ad_inquiries_v1";
   const JOIN_APPS_KEY = "kundafresh_join_apps_v1";
+  const JOIN_REQ_KEY = "kundafresh_join_requests_v1";
   const USER_WD_KEY = "kundafresh_user_withdraws_v1";
   const OWNER_WD_KEY = "kundafresh_owner_withdraws_v1";
   const RIDER_WD_KEY = "kundafresh_rider_withdraws_v1";
@@ -507,6 +515,15 @@
   let riderLocationsMap = {};
   let audioCtx = null;
   let seenAdminAlertKeys = null;
+
+  function normalizeRtdbArray(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (typeof val === "object") {
+      return Object.entries(val).map(([k, v]) => (v && typeof v === "object" ? { id: v.id || k, ...v } : null)).filter(Boolean);
+    }
+    return [];
+  }
 
   function safeNum(v, fallback = 0) {
     const n = Number(v);
@@ -640,9 +657,10 @@
     });
 
     (Array.isArray(joinApps) ? joinApps : []).forEach(j => {
-      if (j && j.id && (!j.status || j.status === "Pending")) {
+      const st = String(j && j.status || "Pending");
+      if (j && j.id && (st === "Pending" || st === "Pending Verification")) {
         keys.push(`JOIN_${j.id}`);
-        messages.push(`Join App (${j.role || "Partner"})`);
+        messages.push(`Join App (${j.name || j.roleLabel || "Partner"})`);
       }
     });
 
@@ -774,28 +792,30 @@
     } catch (e) { return null; }
   }
 
-  function mergeById(localArr, cloudArr, keyField = "id") {
+  function mergeById(cloudArr, localArr, keyField = "id") {
     const map = new Map();
     if (Array.isArray(cloudArr)) {
-      cloudArr.forEach(item => {
+      cloudArr.forEach((item, idx) => {
         if (item && typeof item === "object") {
-          map.set(item[keyField] || JSON.stringify(item), item);
+          const idVal = item.id || item.appId || item.requestId || item.key || `item_${idx}`;
+          map.set(String(idVal), { ...item, id: idVal });
         }
       });
     }
     if (Array.isArray(localArr)) {
-      localArr.forEach(item => {
+      localArr.forEach((item, idx) => {
         if (item && typeof item === "object") {
-          const k = item[keyField] || JSON.stringify(item);
-          map.set(k, { ...(map.get(k) || {}), ...item });
+          const idVal = item.id || item.appId || item.requestId || item.key || `item_${idx}`;
+          const k = String(item[keyField] || idVal);
+          map.set(k, { ...(map.get(k) || {}), ...item, id: idVal });
         }
       });
     }
-    return Array.from(map.values());
+    return Array.from(map.values()).sort((a, b) => (Number(b.ts || 0) - Number(a.ts || 0)));
   }
 
   function normalizeCatsList(rawCats) {
-    const arr = Array.isArray(rawCats) ? rawCats.filter(Boolean) : [];
+    const arr = normalizeRtdbArray(rawCats);
     const expanded = [];
     arr.forEach(c => {
       if (c.key === "electric_plumb" || /electric\s*\/\s*plumb/i.test(c.label || "")) {
@@ -819,23 +839,56 @@
 
   async function pullAdminCloud(forceRender = false) {
     if (!forceRender && isUserTyping()) return;
-    const [orders, riders, coupons, ads, adInq, joinApps, zones, cats, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn] = await Promise.all([
-      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("ads"),
-      rtdbGet("ad_inquiries"), rtdbGet("join_applications"), rtdbGet("zones"), rtdbGet("cats"),
-      rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
+    const [
+      ordersRaw, ridersRaw, couponsRaw, adsRaw, adInqRaw,
+      joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw,
+      zonesRaw, catsRaw, config, rates, shopsRaw, riderLocs,
+      userWdRaw, ownerWdRaw, riderWdRaw, refEarnRaw
+    ] = await Promise.all([
+      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
+      rtdbGet("join_applications"), rtdbGet("join_requests"), rtdbGet("join_requests_by_id"),
+      rtdbGet("joinApps"), rtdbGet("join_us"), rtdbGet("kundafresh_join_apps_v1"),
+      rtdbGet("zones"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
       rtdbGet("user_withdraws"), rtdbGet("owner_withdraws"), rtdbGet("rider_withdraws"), rtdbGet("refer_earnings")
     ]);
+
+    const orders = ordersRaw !== null ? normalizeRtdbArray(ordersRaw) : null;
+    const riders = ridersRaw !== null ? normalizeRtdbArray(ridersRaw) : null;
+    const coupons = couponsRaw !== null ? normalizeRtdbArray(couponsRaw) : null;
+    const ads = adsRaw !== null ? normalizeRtdbArray(adsRaw) : null;
+    const adInq = adInqRaw !== null ? normalizeRtdbArray(adInqRaw) : null;
+    const zones = zonesRaw !== null ? normalizeRtdbArray(zonesRaw) : null;
+    const shops = shopsRaw !== null ? normalizeRtdbArray(shopsRaw) : null;
+    const userWd = userWdRaw !== null ? normalizeRtdbArray(userWdRaw) : null;
+    const ownerWd = ownerWdRaw !== null ? normalizeRtdbArray(ownerWdRaw) : null;
+    const riderWd = riderWdRaw !== null ? normalizeRtdbArray(riderWdRaw) : null;
+    const refEarn = refEarnRaw !== null ? normalizeRtdbArray(refEarnRaw) : null;
+
+    const cloudJoinSources = [joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw].filter(x => x !== null);
+    let localJoin = [];
+    try { localJoin = JSON.parse(localStorage.getItem(JOIN_APPS_KEY) || localStorage.getItem(JOIN_REQ_KEY) || "[]"); } catch (e) {}
+
+    let mergedJoinApps = Array.isArray(localJoin) ? [...localJoin] : [];
+    if (cloudJoinSources.length > 0) {
+      cloudJoinSources.forEach(src => {
+        mergedJoinApps = mergeById(normalizeRtdbArray(src), mergedJoinApps, "id");
+      });
+    }
+
     if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
     if (Array.isArray(riders) && riders.length) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
     if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
     if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
     if (Array.isArray(adInq)) localStorage.setItem(AD_INQ_KEY, JSON.stringify(adInq));
-    if (Array.isArray(joinApps)) localStorage.setItem(JOIN_APPS_KEY, JSON.stringify(joinApps));
+    if (Array.isArray(mergedJoinApps)) {
+      localStorage.setItem(JOIN_APPS_KEY, JSON.stringify(mergedJoinApps));
+      localStorage.setItem(JOIN_REQ_KEY, JSON.stringify(mergedJoinApps));
+    }
     if (Array.isArray(zones) && zones.length) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
-    if (Array.isArray(cats) && cats.length) {
-      const normCats = normalizeCatsList(cats);
+    if (catsRaw !== null) {
+      const normCats = normalizeCatsList(catsRaw);
       localStorage.setItem(CATS_KEY, JSON.stringify(normCats));
-      rtdbPut("cats", normCats);
+      if (!Array.isArray(catsRaw)) rtdbPut("cats", normCats);
     }
     if (Array.isArray(shops) && shops.length) localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
     if (config && typeof config === "object") localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
@@ -857,7 +910,7 @@
       getJoinApps()
     );
 
-    const snap = JSON.stringify({ orders, riders, coupons, ads, adInq, joinApps, zones, cats, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, selectedDateISO });
+    const snap = JSON.stringify({ orders, riders, coupons, ads, adInq, mergedJoinApps, zones, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, selectedDateISO });
     if (forceRender || snap !== lastAdminHash) {
       lastAdminHash = snap;
       renderAll();
@@ -865,13 +918,15 @@
   }
 
   async function pushAllAdminCloud() {
+    const jApps = getJoinApps();
     await Promise.all([
       rtdbPut("orders", getOrders()),
       rtdbPut("riders", getRiders()),
       rtdbPut("coupons", getCoupons()),
       rtdbPut("ads", getMediaAds()),
       rtdbPut("ad_inquiries", getAdInquiries()),
-      rtdbPut("join_applications", getJoinApps()),
+      rtdbPut("join_applications", jApps),
+      rtdbPut("join_requests", jApps),
       rtdbPut("zones", getZones()),
       rtdbPut("cats", getCats()),
       rtdbPut("shops", getShops()),
@@ -932,32 +987,41 @@
   function saveMediaAds(a) { localStorage.setItem(ADS_KEY, JSON.stringify(a)); rtdbPut("ads", a); }
 
   function getAdInquiries() {
-    try { const a = JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]")); } catch (e) { return []; }
   }
   function saveAdInquiries(a) { localStorage.setItem(AD_INQ_KEY, JSON.stringify(a)); rtdbPut("ad_inquiries", a); }
 
   function getJoinApps() {
-    try { const a = JSON.parse(localStorage.getItem(JOIN_APPS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try {
+      const a = JSON.parse(localStorage.getItem(JOIN_APPS_KEY) || "[]");
+      const b = JSON.parse(localStorage.getItem(JOIN_REQ_KEY) || "[]");
+      return mergeById(normalizeRtdbArray(a), normalizeRtdbArray(b), "id");
+    } catch (e) { return []; }
   }
-  function saveJoinApps(a) { localStorage.setItem(JOIN_APPS_KEY, JSON.stringify(a)); rtdbPut("join_applications", a); }
+  function saveJoinApps(a) {
+    localStorage.setItem(JOIN_APPS_KEY, JSON.stringify(a));
+    localStorage.setItem(JOIN_REQ_KEY, JSON.stringify(a));
+    rtdbPut("join_applications", a);
+    rtdbPut("join_requests", a);
+  }
 
   function getUserWithdraws() {
-    try { const a = JSON.parse(localStorage.getItem(USER_WD_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(USER_WD_KEY) || "[]")); } catch (e) { return []; }
   }
   function saveUserWithdraws(a) { localStorage.setItem(USER_WD_KEY, JSON.stringify(a)); rtdbPut("user_withdraws", a); }
 
   function getOwnerWithdraws() {
-    try { const a = JSON.parse(localStorage.getItem(OWNER_WD_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(OWNER_WD_KEY) || "[]")); } catch (e) { return []; }
   }
   function saveOwnerWithdraws(a) { localStorage.setItem(OWNER_WD_KEY, JSON.stringify(a)); rtdbPut("owner_withdraws", a); }
 
   function getRiderWithdraws() {
-    try { const a = JSON.parse(localStorage.getItem(RIDER_WD_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(RIDER_WD_KEY) || "[]")); } catch (e) { return []; }
   }
   function saveRiderWithdraws(a) { localStorage.setItem(RIDER_WD_KEY, JSON.stringify(a)); rtdbPut("rider_withdraws", a); }
 
   function getReferEarnings() {
-    try { const a = JSON.parse(localStorage.getItem(REFER_EARN_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(REFER_EARN_KEY) || "[]")); } catch (e) { return []; }
   }
   function saveReferEarnings(a) { localStorage.setItem(REFER_EARN_KEY, JSON.stringify(a)); rtdbPut("refer_earnings", a); }
 
@@ -992,16 +1056,16 @@
   function getRiders() {
     const raw = localStorage.getItem(RIDERS_KEY);
     if (!raw) { localStorage.setItem(RIDERS_KEY, JSON.stringify(DEFAULT_RIDERS)); return [...DEFAULT_RIDERS]; }
-    try { const a = JSON.parse(raw); return Array.isArray(a) && a.length ? a : [...DEFAULT_RIDERS]; } catch (e) { return [...DEFAULT_RIDERS]; }
+    try { const a = normalizeRtdbArray(JSON.parse(raw)); return a.length ? a : [...DEFAULT_RIDERS]; } catch (e) { return [...DEFAULT_RIDERS]; }
   }
   function saveRiders(a) { localStorage.setItem(RIDERS_KEY, JSON.stringify(a)); rtdbPut("riders", a); }
 
   function getOrders() {
-    try { const a = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]")); } catch (e) { return []; }
   }
   async function saveOrders(a) {
-    const cloudO = await rtdbGet("orders");
-    const merged = mergeById(a, cloudO, "id");
+    const cloudO = normalizeRtdbArray(await rtdbGet("orders"));
+    const merged = mergeById(cloudO, a, "id");
     localStorage.setItem(ORDERS_KEY, JSON.stringify(merged));
     await rtdbPut("orders", merged);
   }
@@ -1120,7 +1184,7 @@
 
   function setJoinAppStatus(id, status) {
     const list = getJoinApps();
-    const app = list.find(x => x && x.id === id);
+    const app = list.find(x => x && String(x.id) === String(id));
     if (!app) return;
     app.status = status;
     saveJoinApps(list);
@@ -1129,7 +1193,9 @@
   }
 
   function deleteJoinApp(id) {
-    saveJoinApps(getJoinApps().filter(x => x && x.id !== id));
+    const list = getJoinApps().filter(x => x && String(x.id) !== String(id));
+    saveJoinApps(list);
+    rtdbPut(`join_requests_by_id/${id}`, null);
     renderJoinApps();
     toast("Application ಅಳಿಸಲಾಗಿದೆ.");
   }
@@ -1222,6 +1288,10 @@
     document.getElementById("newShopPinInput").value = String(Math.floor(1000 + Math.random() * 9000));
   }
 
+  function fillRandomRiderPin() {
+    document.getElementById("newRiderPin").value = String(Math.floor(1000 + Math.random() * 9000));
+  }
+
   function createOrUpdateShopCredential() {
     const shopId = (document.getElementById("newShopIdInput").value || "").trim().toUpperCase().replace(/\s+/g, "_");
     const name = (document.getElementById("newShopNameInput").value || "").trim();
@@ -1308,15 +1378,27 @@
 
   function addRider() {
     const code = (document.getElementById("newRiderCode").value || "").trim().toUpperCase();
-    const pin = (document.getElementById("newRiderPin").value || "1234").trim();
+    const pin = (document.getElementById("newRiderPin").value || "").trim();
     const zone = document.getElementById("newRiderZone").value;
-    if (!code) { toast("Rider Code ನಮೂದಿಸಿ."); return; }
+    if (!code || !pin) { toast("Rider Code ಮತ್ತು Login PIN ನಮೂದಿಸಿ."); return; }
     const riders = getRiders();
-    riders.push({ id: "RIDER_" + Date.now(), code, pin, zone, verified: false, blocked: false, dutyStatus: "OFFLINE", dutyOnline: false, cashSettledOffset: 0 });
+    riders.unshift({
+      id: "RIDER_" + Date.now(),
+      code,
+      pin,
+      zone,
+      verified: true,
+      blocked: false,
+      dutyStatus: "ON_DUTY",
+      dutyOnline: true,
+      cashSettledOffset: 0
+    });
     saveRiders(riders);
     document.getElementById("newRiderCode").value = "";
     document.getElementById("newRiderPin").value = "";
     renderRiders();
+    renderStats();
+    toast(`Delivery Boy '${code}' (PIN: ${pin}) ಸೇರಿಸಲಾಗಿದೆ!`);
   }
 
   function updateRiderPin(id, newPin) {
@@ -1685,7 +1767,10 @@
 
   function renderJoinApps() {
     const list = getJoinApps().filter(Boolean);
-    const pendingCount = list.filter(x => !x.status || x.status === "Pending").length;
+    const pendingCount = list.filter(x => {
+      const s = String(x.status || "Pending");
+      return s === "Pending" || s === "Pending Verification";
+    }).length;
     const badge = document.getElementById("joinPendingBadge");
     if (badge) badge.textContent = String(pendingCount);
 
@@ -1697,20 +1782,28 @@
     }
 
     box.innerHTML = list.map(app => {
-      const isDelivery = app.role === "DELIVERY_PARTNER";
+      const roleStr = String(app.role || "").toLowerCase();
+      const isDelivery = roleStr === "delivery_partner" || roleStr === "delivery_boy" || roleStr === "rider";
       const st = app.status || "Pending";
-      const stClass = st === "Approved" ? "done" : st === "Rejected" ? "blocked" : "";
+      const stClass = st === "Approved" || st === "Verified & Approved" ? "done" : st === "Rejected" ? "blocked" : "";
+      const extraDetails = isDelivery
+        ? `${app.vehicle ? `🏍️ ${esc(app.vehicle)}` : ""} ${app.licenseNo ? `• 🪪 ${esc(app.licenseNo)}` : ""}`
+        : `${app.shopName ? `🏪 ${esc(app.shopName)}` : ""} ${app.serviceType ? `(${esc(app.serviceType)})` : ""} ${app.shopAddr ? `• 🏠 ${esc(app.shopAddr)}` : ""}`;
+
       return `
         <div class="list-row">
           <div class="row-flex">
             <div>
               <span class="pill ${isDelivery ? "delivery" : "soon"}">${isDelivery ? "🛵 DELIVERY PARTNER" : "🏪 SHOP / SERVICE OWNER"}</span>
-              <b style="margin-left:4px;">${esc(app.name)}</b> • 📞 <a href="tel:${esc(app.phone)}">${esc(app.phone)}</a>
+              <b style="margin-left:4px;">${esc(app.name || app.fullName || "Applicant")}</b> • 📞 <a href="tel:${esc(app.phone || app.mobile || "")}">${esc(app.phone || app.mobile || "")}</a>
             </div>
             <span class="pill ${stClass}">${esc(st)}</span>
           </div>
           <small style="color:var(--muted); display:block; margin-top:4px;">
-            📍 Zone: <b>${esc(app.zone || "")}</b> ${app.shopOrVehicle ? `• 🏢/🏍️ ${esc(app.shopOrVehicle)}` : ""} ${app.note ? `• 📝 ${esc(app.note)}` : ""} • ${esc(app.createdAt || "")}
+            🆔 <b>${esc(app.id || "")}</b> • 📍 Zone: <b>${esc(app.zone || "")}</b> ${app.town ? `(${esc(app.town)})` : ""}
+            ${extraDetails ? `• ${extraDetails}` : ""}
+            ${app.shopOrVehicle ? `• 🏢/🏍️ ${esc(app.shopOrVehicle)}` : ""}
+            ${app.note ? `• 📝 ${esc(app.note)}` : ""} • ${esc(app.createdAt || "")}
           </small>
           <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm btn-success" onclick="setJoinAppStatus('${esc(app.id)}', 'Approved')">✓ Approve</button>
