@@ -9,7 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
     header { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(15,23,42,0.25); }
-    .header-inner { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header-inner { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand h1 { font-size: 1.2rem; font-weight: 800; }
     .brand small { font-size: 0.72rem; color: #c7d2fe; display: block; }
     .container { max-width: 860px; margin: 0 auto; padding: 14px; }
@@ -161,6 +161,7 @@
     <button type="button" class="nav-btn" onclick="openSection('sec-zones', this)">📍 Zones</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-riders', this)">🛡️ Rider Verify & Block</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-cats', this)">🗂️ Categories</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-upload', this)">📤 Upload / Backup</button>
   </div>
 
   <div id="sec-orders">
@@ -266,7 +267,7 @@
     <div class="card">
       <div class="row-flex">
         <div>
-          <h3 style="font-size:1rem;">🛵 Rider Live Duty Status, Cash & Manual Order Assign</h3>
+          <h3 style="font-size:1rem;">🛵 Rider Live Duty Status, Cash & Manual Assign</h3>
           <small style="color:var(--muted);">ಯಾರು Duty / Offline / Out for Delivery / Waiting / Blocked ಇದ್ದಾರೆ ಎಂಬ ವಿವರ</small>
         </div>
         <select id="riderStatusFilter" onchange="renderRiderLiveMonitor()" style="max-width:210px;">
@@ -548,6 +549,31 @@
       <div id="catsListBox"></div>
     </div>
   </div>
+
+  <!-- Upload / Import / Export / Cloud Sync -->
+  <div id="sec-upload" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:1rem;">📤 JSON / CSV Data Upload & Backup</h3>
+      <small style="color:var(--muted);">Catalog / Orders / Shops JSON ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ Firebase RTDB ಗೆ ಕಳುಹಿಸಿ ಅಥವಾ Backup ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</small>
+
+      <label style="margin-top:10px;">Upload Target Data Type</label>
+      <select id="uploadTargetType">
+        <option value="catalog">🐟 Catalog Items / Services (JSON)</option>
+        <option value="orders">📦 Orders (JSON)</option>
+        <option value="shops">🏪 Shops & PINs (JSON)</option>
+        <option value="coupons">🎟️ Coupons (JSON)</option>
+      </select>
+
+      <label>Select JSON File</label>
+      <input type="file" id="jsonFileUploadInput" accept=".json,application/json" onchange="handleJsonFileUpload(event)">
+
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-blue" onclick="pushAllAdminCloud()">☁️ Push All to Firebase</button>
+        <button type="button" class="btn btn-success" onclick="exportAllAdminJson()">⬇️ Download Full Backup (JSON)</button>
+        <button type="button" class="btn btn-accent" onclick="pullAdminCloud(true)">🔄 Force Pull from Cloud</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -660,6 +686,12 @@
   let openManualAssignRiderId = null;
   let seenAdminAlertKeys = null;
   let audioCtx = null;
+
+  function toSafeArray(val) {
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (val && typeof val === "object") return Object.values(val).filter(Boolean);
+    return null;
+  }
 
   function normalizeCatsList(rawCats) {
     const arr = Array.isArray(rawCats) ? rawCats.filter(Boolean) : [];
@@ -851,7 +883,7 @@
     const tag = active.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return true;
     if (tag === "SELECT") {
-      return !["ordZoneFilter", "riderStatusFilter", "joinRoleFilter", "admCatalogZoneFilter", "ownerWdStatusFilter", "userWdStatusFilter"].includes(active.id);
+      return !["ordZoneFilter", "riderStatusFilter", "joinRoleFilter", "admCatalogZoneFilter", "ownerWdStatusFilter", "userWdStatusFilter", "uploadTargetType"].includes(active.id);
     }
     return false;
   }
@@ -920,6 +952,70 @@
       if (!res.ok) return null;
       return await res.json();
     } catch (e) { return null; }
+  }
+
+  function handleJsonFileUpload(event) {
+    unlockAudioContext();
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    const targetType = document.getElementById("uploadTargetType")?.value || "catalog";
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const parsed = JSON.parse(String(e.target?.result || "[]"));
+        const arr = toSafeArray(parsed) || (parsed && typeof parsed === "object" && Array.isArray(parsed[targetType]) ? parsed[targetType] : null);
+        if (!arr) { toast("ಸರಿಯಾದ JSON Array ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ."); return; }
+
+        if (targetType === "catalog") {
+          const normCat = arr.map(it => it ? ({ ...it, cat: inferItemCategory(it) }) : it);
+          localStorage.setItem(CATALOG_KEY, JSON.stringify(normCat));
+          await rtdbPut("catalog", normCat);
+        } else if (targetType === "orders") {
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(arr));
+          await rtdbPut("orders", arr);
+        } else if (targetType === "shops") {
+          localStorage.setItem(SHOPS_KEY, JSON.stringify(arr));
+          await rtdbPut("shops", arr);
+        } else if (targetType === "coupons") {
+          localStorage.setItem(COUPONS_KEY, JSON.stringify(arr));
+          await rtdbPut("coupons", arr);
+        }
+        renderAllAdmin();
+        toast(`✅ ${targetType.toUpperCase()} (${arr.length} items) ಅಪ್‌ಲೋಡ್ & Cloud Sync ಆಗಿದೆ!`);
+      } catch (err) {
+        toast("❌ Invalid JSON ಫೈಲ್!");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function exportAllAdminJson() {
+    unlockAudioContext();
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      orders: getOrders(),
+      catalog: getCatalog(),
+      shops: getStoredShopsWithPins(),
+      coupons: getCoupons(),
+      ads: readList(ADS_KEY, DEFAULT_MEDIA_ADS),
+      zones: readList(ZONES_KEY, DEFAULT_ZONES),
+      riders: readList(RIDERS_KEY, DEFAULT_RIDERS),
+      cats: getCats(),
+      config: getConfig(),
+      rates: getRiderRates(),
+      owner_withdraws: getOwnerWithdraws(),
+      user_withdraws: getUserWithdraws(),
+      refer_earnings: getReferEarnings()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kundafresh-admin-backup-${getTodayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("⬇️ Backup JSON ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ!");
   }
 
   function getReferEarnings() {
@@ -1191,26 +1287,39 @@
       rtdbGet("coupons"), rtdbGet("zones"), rtdbGet("riders"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"),
       rtdbGet("owner_withdraws"), rtdbGet("user_withdraws"), rtdbGet("withdraws"), rtdbGet("refer_earnings")
     ]);
-    if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-    if (Array.isArray(catalog)) {
-      const normCat = catalog.map(it => it ? ({ ...it, cat: inferItemCategory(it) }) : it);
+
+    const arrOrders = toSafeArray(orders);
+    const arrCatalog = toSafeArray(catalog);
+    const arrShops = toSafeArray(shops);
+    const arrAds = toSafeArray(ads);
+    const arrInq = toSafeArray(inq);
+    const arrJoin = toSafeArray(joinReqs);
+    const arrCoupons = toSafeArray(coupons);
+    const arrZones = toSafeArray(zones);
+    const arrRiders = toSafeArray(riders);
+    const arrOwnerWd = toSafeArray(ownerWd);
+    const arrRef = toSafeArray(referEarn);
+    const resolvedUserWd = toSafeArray(userWd) || toSafeArray(altUserWd);
+    const arrCats = toSafeArray(cats);
+
+    if (arrOrders) localStorage.setItem(ORDERS_KEY, JSON.stringify(arrOrders));
+    if (arrCatalog) {
+      const normCat = arrCatalog.map(it => it ? ({ ...it, cat: inferItemCategory(it) }) : it);
       localStorage.setItem(CATALOG_KEY, JSON.stringify(normCat));
     }
-    if (Array.isArray(shops) && shops.length) localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
-    if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
-    if (Array.isArray(inq)) localStorage.setItem(AD_INQ_KEY, JSON.stringify(inq));
-    if (Array.isArray(joinReqs)) localStorage.setItem(JOIN_REQ_KEY, JSON.stringify(joinReqs));
-    if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
-    if (Array.isArray(zones)) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
-    if (Array.isArray(riders)) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
-    if (Array.isArray(ownerWd)) localStorage.setItem(OWNER_WITHDRAW_KEY, JSON.stringify(ownerWd));
-    if (Array.isArray(referEarn)) localStorage.setItem(REFER_EARN_KEY, JSON.stringify(referEarn));
+    if (arrShops && arrShops.length) localStorage.setItem(SHOPS_KEY, JSON.stringify(arrShops));
+    if (arrAds) localStorage.setItem(ADS_KEY, JSON.stringify(arrAds));
+    if (arrInq) localStorage.setItem(AD_INQ_KEY, JSON.stringify(arrInq));
+    if (arrJoin) localStorage.setItem(JOIN_REQ_KEY, JSON.stringify(arrJoin));
+    if (arrCoupons) localStorage.setItem(COUPONS_KEY, JSON.stringify(arrCoupons));
+    if (arrZones && arrZones.length) localStorage.setItem(ZONES_KEY, JSON.stringify(arrZones));
+    if (arrRiders && arrRiders.length) localStorage.setItem(RIDERS_KEY, JSON.stringify(arrRiders));
+    if (arrOwnerWd) localStorage.setItem(OWNER_WITHDRAW_KEY, JSON.stringify(arrOwnerWd));
+    if (arrRef) localStorage.setItem(REFER_EARN_KEY, JSON.stringify(arrRef));
+    if (resolvedUserWd) localStorage.setItem(USER_WITHDRAW_KEY, JSON.stringify(resolvedUserWd));
 
-    const resolvedUserWd = Array.isArray(userWd) ? userWd : (Array.isArray(altUserWd) ? altUserWd : null);
-    if (Array.isArray(resolvedUserWd)) localStorage.setItem(USER_WITHDRAW_KEY, JSON.stringify(resolvedUserWd));
-
-    if (Array.isArray(cats) && cats.length) {
-      const normCats = normalizeCatsList(cats);
+    if (arrCats && arrCats.length) {
+      const normCats = normalizeCatsList(arrCats);
       localStorage.setItem(CATS_KEY, JSON.stringify(normCats));
       rtdbPut("cats", normCats);
     }
@@ -1219,12 +1328,7 @@
 
     await syncReferralsWithOrders();
 
-    checkAndTriggerAdminAlerts(
-      Array.isArray(orders) ? orders : null,
-      Array.isArray(inq) ? inq : null,
-      Array.isArray(ownerWd) ? ownerWd : null,
-      Array.isArray(resolvedUserWd) ? resolvedUserWd : null
-    );
+    checkAndTriggerAdminAlerts(arrOrders, arrInq, arrOwnerWd, resolvedUserWd);
 
     loadFormInputs();
     renderAllAdmin();
@@ -1264,7 +1368,7 @@
 
   function openSection(secId, btn) {
     unlockAudioContext();
-    ["sec-orders", "sec-withdraws", "sec-referrals", "sec-shop-pins", "sec-rider-live", "sec-join", "sec-coupons", "sec-ads", "sec-items", "sec-pricing", "sec-zones", "sec-riders", "sec-cats"].forEach(id => {
+    ["sec-orders", "sec-withdraws", "sec-referrals", "sec-shop-pins", "sec-rider-live", "sec-join", "sec-coupons", "sec-ads", "sec-items", "sec-pricing", "sec-zones", "sec-riders", "sec-cats", "sec-upload"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = id === secId ? "block" : "none";
     });
