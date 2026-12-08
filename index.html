@@ -85,10 +85,11 @@
   <div class="header-inner">
     <div class="brand">
       <h1>🛡️ KundaFresh Master Admin</h1>
-      <small>Firebase RTDB Connected • Shop ID & PIN • Withdrawals • Zone Shop Items & Services • Coupon Manager</small>
+      <small>Firebase RTDB Connected • Shop ID & PIN • Withdrawals • Referrals (₹25) • Zone Shop Items & Services • Coupon Manager</small>
     </div>
-    <div style="display:flex; gap:6px; align-items:center;">
+    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
       <button type="button" id="adminSoundToggleBtn" class="btn btn-sm btn-success" onclick="toggleAdminAlertSound()">🔔 Sound ON</button>
+      <button type="button" class="btn btn-sm btn-blue" onclick="pushAllAdminCloud()">☁️ Push</button>
       <button type="button" class="btn btn-sm btn-accent" onclick="pullAdminCloud(true)">🔄 Sync</button>
     </div>
   </div>
@@ -149,6 +150,7 @@
   <div class="nav-pills">
     <button type="button" class="nav-btn active" onclick="openSection('sec-orders', this)">📦 Orders & Riders</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-withdraws', this)">💸 Withdrawals <span id="wdPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-referrals', this)">🎁 Referrals (₹25) <span id="refEarnedBadge" class="pill live" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-shop-pins', this)">🔐 Shop ID & PIN</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-rider-live', this)">🛵 Rider Live Duty, Cash & Manual Assign</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-join', this)">🤝 Join Us Apps <span id="joinPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
@@ -171,7 +173,7 @@
     </div>
   </div>
 
-  <!-- NEW: User & Owner Withdrawals -->
+  <!-- User & Owner Withdrawals -->
   <div id="sec-withdraws" style="display:none;">
     <div class="card">
       <div class="row-flex">
@@ -203,6 +205,20 @@
         </select>
       </div>
       <div id="adminUserWithdrawBox" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Referral Bonus Tracker (₹25 on Delivered Order) -->
+  <div id="sec-referrals" style="display:none;">
+    <div class="card">
+      <div class="row-flex">
+        <div>
+          <h3 style="font-size:1rem;">🎁 Referral Bonus Tracker (₹25 / Delivered Order)</h3>
+          <small style="color:var(--muted);">ಆರ್ಡರ್ <b>Delivered</b> ಆದಾಗ ₹25 ಬೋನಸ್ ತಾನಾಗಿಯೇ <b>Earned</b> ಆಗುತ್ತದೆ</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-blue" onclick="syncReferralsWithOrders(); renderReferralsSection();">🔄 Sync with Orders</button>
+      </div>
+      <div id="adminReferralsBox" style="margin-top:8px;"></div>
     </div>
   </div>
 
@@ -551,6 +567,8 @@
   const ADMIN_SOUND_KEY = "kundafresh_admin_sound_enabled";
   const OWNER_WITHDRAW_KEY = "kundafresh_owner_withdraws_v1";
   const USER_WITHDRAW_KEY = "kundafresh_user_withdraws_v1";
+  const REFER_EARN_KEY = "kundafresh_refer_earnings_v1";
+  const REFER_BONUS_AMOUNT = 25;
 
   const WEIGHT_CATS = ["fish", "chicken", "grocery", "fruits", "masala"];
   const PACKET_CATS = ["dairy", "home_products"];
@@ -904,6 +922,78 @@
     } catch (e) { return null; }
   }
 
+  function getReferEarnings() {
+    try {
+      const a = JSON.parse(localStorage.getItem(REFER_EARN_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(Boolean) : [];
+    } catch (e) { return []; }
+  }
+
+  async function saveReferEarnings(arr) {
+    localStorage.setItem(REFER_EARN_KEY, JSON.stringify(arr));
+    await rtdbPut("refer_earnings", arr);
+  }
+
+  async function syncReferralsWithOrders() {
+    const orders = getOrders();
+    const refs = getReferEarnings();
+    if (!refs.length) return;
+    let changed = false;
+
+    refs.forEach(r => {
+      if (!r || !r.orderId) return;
+      const ord = orders.find(o => o && o.id === r.orderId);
+      if (!ord) return;
+      const st = String(ord.status || "").toLowerCase();
+      if (st === "delivered" || st === "completed") {
+        if (r.status !== "Earned") {
+          r.status = "Earned";
+          r.earnedAt = new Date().toLocaleString();
+          changed = true;
+        }
+      } else if (st === "cancelled" || st === "canceled" || st === "rejected") {
+        if (r.status !== "Cancelled") {
+          r.status = "Cancelled";
+          changed = true;
+        }
+      }
+    });
+
+    if (changed) {
+      await saveReferEarnings(refs);
+    }
+  }
+
+  function renderReferralsSection() {
+    const box = document.getElementById("adminReferralsBox");
+    const badge = document.getElementById("refEarnedBadge");
+    const refs = getReferEarnings();
+    const earnedCount = refs.filter(r => r.status === "Earned").length;
+    if (badge) badge.textContent = String(earnedCount);
+
+    if (!box) return;
+    if (!refs.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Referral Bonus ದಾಖಲೆಗಳಿಲ್ಲ.</p>";
+      return;
+    }
+
+    box.innerHTML = refs.map(r => {
+      const st = r.status || "Pending Order Delivery";
+      const cls = st === "Earned" ? "pill live" : st === "Cancelled" ? "pill blocked" : "pill";
+      return `
+        <div class="list-row">
+          <div class="row-flex">
+            <b>🎁 Code: ${esc(r.referrerCode || "")} • ₹${safeNum(r.amount, REFER_BONUS_AMOUNT)} • Order #${esc(r.orderId || "-")}</b>
+            <span class="${cls}">${esc(st)}</span>
+          </div>
+          <small style="color:var(--muted); display:block; margin-top:3px;">
+            Friend: ${esc(r.friendName || "Customer")} (${esc(r.friendPhone || "")}) • ${esc(r.createdAt || "")}
+          </small>
+        </div>
+      `;
+    }).join("");
+  }
+
   function getOwnerWithdraws() {
     try {
       const a = JSON.parse(localStorage.getItem(OWNER_WITHDRAW_KEY) || "[]");
@@ -1047,6 +1137,7 @@
 
     if (Array.isArray(inqList)) {
       inqList.forEach((q, idx) => {
+        if (!q) return;
         const k = `AD_INQ_${q.id || q.phone || idx}`;
         keys.push(k);
         labels[k] = `📩 ಹೊಸ Ad Inquiry (${q.biz || "Business"}) ಬಂದಿದೆ!`;
@@ -1095,10 +1186,10 @@
 
   async function pullAdminCloud(forceRender = false) {
     if (!forceRender && isUserTypingOrEditing()) return;
-    const [orders, catalog, shops, ads, inq, joinReqs, coupons, zones, riders, cats, config, rates, ownerWd, userWd, altUserWd] = await Promise.all([
+    const [orders, catalog, shops, ads, inq, joinReqs, coupons, zones, riders, cats, config, rates, ownerWd, userWd, altUserWd, referEarn] = await Promise.all([
       rtdbGet("orders"), rtdbGet("catalog"), rtdbGet("shops"), rtdbGet("ads"), rtdbGet("ad_inquiries"), rtdbGet("join_requests"),
       rtdbGet("coupons"), rtdbGet("zones"), rtdbGet("riders"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"),
-      rtdbGet("owner_withdraws"), rtdbGet("user_withdraws"), rtdbGet("withdraws")
+      rtdbGet("owner_withdraws"), rtdbGet("user_withdraws"), rtdbGet("withdraws"), rtdbGet("refer_earnings")
     ]);
     if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
     if (Array.isArray(catalog)) {
@@ -1113,6 +1204,7 @@
     if (Array.isArray(zones)) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
     if (Array.isArray(riders)) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
     if (Array.isArray(ownerWd)) localStorage.setItem(OWNER_WITHDRAW_KEY, JSON.stringify(ownerWd));
+    if (Array.isArray(referEarn)) localStorage.setItem(REFER_EARN_KEY, JSON.stringify(referEarn));
 
     const resolvedUserWd = Array.isArray(userWd) ? userWd : (Array.isArray(altUserWd) ? altUserWd : null);
     if (Array.isArray(resolvedUserWd)) localStorage.setItem(USER_WITHDRAW_KEY, JSON.stringify(resolvedUserWd));
@@ -1125,6 +1217,8 @@
     if (config && typeof config === "object") localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
 
+    await syncReferralsWithOrders();
+
     checkAndTriggerAdminAlerts(
       Array.isArray(orders) ? orders : null,
       Array.isArray(inq) ? inq : null,
@@ -1134,6 +1228,29 @@
 
     loadFormInputs();
     renderAllAdmin();
+  }
+
+  async function pushAllAdminCloud() {
+    unlockAudioContext();
+    toast("☁️ ಎಲ್ಲಾ ಡೇಟಾ Firebase ಗೆ Push ಆಗುತ್ತಿದೆ...");
+    await Promise.all([
+      rtdbPut("orders", getOrders()),
+      rtdbPut("catalog", getCatalog()),
+      rtdbPut("shops", getStoredShopsWithPins()),
+      rtdbPut("ads", readList(ADS_KEY, DEFAULT_MEDIA_ADS)),
+      rtdbPut("ad_inquiries", readList(AD_INQ_KEY, [])),
+      rtdbPut("join_requests", getJoinRequests()),
+      rtdbPut("coupons", getCoupons()),
+      rtdbPut("zones", readList(ZONES_KEY, DEFAULT_ZONES)),
+      rtdbPut("riders", readList(RIDERS_KEY, DEFAULT_RIDERS)),
+      rtdbPut("cats", getCats()),
+      rtdbPut("config", getConfig()),
+      rtdbPut("rates", getRiderRates()),
+      rtdbPut("owner_withdraws", getOwnerWithdraws()),
+      rtdbPut("user_withdraws", getUserWithdraws()),
+      rtdbPut("refer_earnings", getReferEarnings())
+    ]);
+    toast("✅ Firebase ಗೆ Push ಆಗಿದೆ!");
   }
 
   function toast(msg) {
@@ -1147,7 +1264,7 @@
 
   function openSection(secId, btn) {
     unlockAudioContext();
-    ["sec-orders", "sec-withdraws", "sec-shop-pins", "sec-rider-live", "sec-join", "sec-coupons", "sec-ads", "sec-items", "sec-pricing", "sec-zones", "sec-riders", "sec-cats"].forEach(id => {
+    ["sec-orders", "sec-withdraws", "sec-referrals", "sec-shop-pins", "sec-rider-live", "sec-join", "sec-coupons", "sec-ads", "sec-items", "sec-pricing", "sec-zones", "sec-riders", "sec-cats"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = id === secId ? "block" : "none";
     });
@@ -2027,14 +2144,15 @@
     renderAllAdmin();
   }
 
-  function setOrderStatus(oid, st) {
+  async function setOrderStatus(oid, st) {
     unlockAudioContext();
     const orders = getOrders();
     const o = orders.find(x => x && x.id === oid);
     if (!o) return;
     o.status = st;
     localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-    rtdbPut("orders", orders);
+    await rtdbPut("orders", orders);
+    await syncReferralsWithOrders();
     renderAllAdmin();
   }
 
@@ -2076,7 +2194,7 @@
               ${eligibleRiders.map(r => `<option value="${esc(r.id)}" ${o.assignedRider === r.id ? "selected" : ""}>${esc(r.code)} (${esc(r.id)})</option>`).join("")}
             </select>
             <select onchange="setOrderStatus('${esc(o.id)}', this.value)">
-              ${["Pending", "Accepted", "Ready for Pickup", "Out for Delivery", "Delivered"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              ${["Pending", "Accepted", "Ready for Pickup", "Out for Delivery", "Delivered", "Cancelled"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
             </select>
           </div>
         </div>
@@ -2119,6 +2237,7 @@
 
     renderDayWiseTable(allOrders, cfg, rates);
     renderWithdrawalsSection();
+    renderReferralsSection();
     renderRiderLiveMonitor();
     renderJoinApplications();
     renderCouponsList();
