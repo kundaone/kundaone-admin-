@@ -370,7 +370,7 @@
         </div>
         <div>
           <label>ಹೆಸರು / ID *</label>
-          <input type="text" id="adminWdName" placeholder="ಉದಾ: ರಮೇಶ್ / KF-R01">
+          <input type="text" id="adminWdName" placeholder="ಉದಾ: ರಮೇಶ್ / KO-R01">
         </div>
         <div>
           <label>ಮೊತ್ತ (₹) *</label>
@@ -513,7 +513,7 @@
 </div>
 
 <script>
-  const RTDB_BASE = "";
+  const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
 
   const ORDERS_KEY = "kundaone_pro_orders_v1";
   const ITEMS_KEY = "kundaone_master_items_v1";
@@ -1562,7 +1562,7 @@
       w.paymentMessage = status === "Paid" ? "Payment Success" : "";
       w.paidAt = status === "Paid" ? new Date().toLocaleString() : "";
       w.updatedAt = new Date().toLocaleString();
-      targetItem = { ...w, roleLabel: "🛵 Delivery Boy", who: w.riderCode || w.riderName || "Rider" };
+      targetItem = { ...w, roleLabel: "🛵 Delivery Boy", who: w.riderCode || w.riderName || w.riderId || "Rider" };
       saveRiderWithdraws(list);
     }
 
