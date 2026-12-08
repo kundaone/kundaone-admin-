@@ -96,7 +96,7 @@
       </div>
       <div>
         <h1>Kunda<span>One</span> Master Admin</h1>
-        <small>Everything You Need. One App. • Join Apps • Rider PIN & OTP • Shop PIN</small>
+        <small>Everything You Need. One App. • Items • Join Apps • Rider PIN & OTP • Shop PIN</small>
       </div>
     </div>
     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -161,6 +161,7 @@
 
   <div class="nav-pills">
     <button type="button" class="nav-btn active" onclick="openSection('sec-orders', this)">📦 Orders & OTP</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-items', this)">🛒 Items Manager <span id="itemsCountBadge" class="pill live" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-join', this)">🤝 Join Us Apps <span id="joinPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-rider-live', this)">🛵 Delivery Boy, PIN, Cash & Assign</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-shop-pins', this)">🔐 Shop ID & PIN</button>
@@ -181,6 +182,59 @@
         <input type="text" id="orderSearch" placeholder="🔍 Order ID / ಹೆಸರು / OTP..." oninput="renderOrders()" style="max-width:210px; padding:6px 10px; font-size:0.8rem;">
       </div>
       <div id="ordersListBox"></div>
+    </div>
+  </div>
+
+  <!-- 1B. ITEMS MANAGER (NEWLY ADDED) -->
+  <div id="sec-items" class="sec-pane" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:1rem;">➕ Add New Item / Product</h3>
+      <small style="color:var(--muted); display:block; margin-top:3px;">
+        ಅಂಗಡಿ, Category ಮತ್ತು Zone ಆಯ್ಕೆ ಮಾಡಿ ಹೊಸ Item ಸೇರಿಸಿ.
+      </small>
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label>Item ಹೆಸರು (Item Name) *</label>
+          <input type="text" id="newItemName" placeholder="ಉದಾ: Bangude (ಮ್ಯಾಕೆರೆಲ್) / ನಾಟಿ ಕೋಳಿ">
+        </div>
+        <div>
+          <label>ಬೆಲೆ (Price ₹) *</label>
+          <input type="number" id="newItemPrice" min="1" placeholder="ಉದಾ: 180">
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:6px;">
+        <div>
+          <label>Unit / Qty Label</label>
+          <input type="text" id="newItemUnit" value="1 kg" placeholder="1 kg / 500 g / 1 pc">
+        </div>
+        <div>
+          <label>Category *</label>
+          <select id="newItemCat"></select>
+        </div>
+        <div>
+          <label>Shop (ಐಚ್ಛಿಕ)</label>
+          <select id="newItemShop"></select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label>Zone *</label>
+          <select id="newItemZone"></select>
+        </div>
+        <div>
+          <label>Image URL (ಐಚ್ಛಿಕ)</label>
+          <input type="text" id="newItemImg" placeholder="https://example.com/item.jpg">
+        </div>
+      </div>
+      <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="addItem()">+ Add Item</button>
+    </div>
+
+    <div class="card">
+      <div class="row-flex">
+        <h3 style="font-size:1rem;">📋 Saved Items List</h3>
+        <input type="text" id="itemSearchInput" placeholder="🔍 Item / Shop / Category ಹುಡುಕಿ..." oninput="renderItems()" style="max-width:220px; padding:6px 10px; font-size:0.8rem;">
+      </div>
+      <div id="itemsListBox" style="margin-top:8px;"></div>
     </div>
   </div>
 
@@ -243,7 +297,7 @@
       </small>
       <div class="grid-2" style="margin-top:10px;">
         <div>
-          <label>Shop ID (ಉದಾ: JAYA09) *</label>
+          <label>Shop ID (ಉದಾ: KO_FISH_01) *</label>
           <input type="text" id="newShopIdInput" placeholder="ಉದಾ: SHOP_FISH_01">
         </div>
         <div>
@@ -423,24 +477,26 @@
 </div>
 
 <script>
-  const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
-  const ORDERS_KEY = "kundafresh_pro_orders_v1";
-  const RIDERS_KEY = "kundafresh_master_riders_v1";
-  const COUPONS_KEY = "kundafresh_master_coupons_v1";
-  const ADS_KEY = "kundafresh_media_ads_v1";
-  const AD_INQ_KEY = "kundafresh_ad_inquiries_v1";
-  const JOIN_APPS_KEY = "kundafresh_join_apps_v1";
-  const JOIN_REQ_KEY = "kundafresh_join_requests_v1";
-  const USER_WD_KEY = "kundafresh_user_withdraws_v1";
-  const OWNER_WD_KEY = "kundafresh_owner_withdraws_v1";
-  const RIDER_WD_KEY = "kundafresh_rider_withdraws_v1";
-  const REFER_EARN_KEY = "kundafresh_refer_earnings_v1";
-  const RATE_KEY = "kundafresh_rider_rates_v1";
-  const CONFIG_KEY = "kundafresh_master_config_v1";
-  const ZONES_KEY = "kundafresh_master_zones_v1";
-  const CATS_KEY = "kundafresh_master_cats_v1";
-  const SHOPS_KEY = "kundafresh_master_shops_v1";
-  const ADMIN_SOUND_KEY = "kundafresh_admin_sound_enabled";
+  const RTDB_BASE = "";
+
+  const ORDERS_KEY = "kundaone_pro_orders_v1";
+  const ITEMS_KEY = "kundaone_master_items_v1";
+  const RIDERS_KEY = "kundaone_master_riders_v1";
+  const COUPONS_KEY = "kundaone_master_coupons_v1";
+  const ADS_KEY = "kundaone_media_ads_v1";
+  const AD_INQ_KEY = "kundaone_ad_inquiries_v1";
+  const JOIN_APPS_KEY = "kundaone_join_apps_v1";
+  const JOIN_REQ_KEY = "kundaone_join_requests_v1";
+  const USER_WD_KEY = "kundaone_user_withdraws_v1";
+  const OWNER_WD_KEY = "kundaone_owner_withdraws_v1";
+  const RIDER_WD_KEY = "kundaone_rider_withdraws_v1";
+  const REFER_EARN_KEY = "kundaone_refer_earnings_v1";
+  const RATE_KEY = "kundaone_rider_rates_v1";
+  const CONFIG_KEY = "kundaone_master_config_v1";
+  const ZONES_KEY = "kundaone_master_zones_v1";
+  const CATS_KEY = "kundaone_master_cats_v1";
+  const SHOPS_KEY = "kundaone_master_shops_v1";
+  const ADMIN_SOUND_KEY = "kundaone_admin_sound_enabled";
 
   const DEFAULT_ZONES = ["Bagvadi - Hemmadi - Noojadi - Haklady", "Kundapura - Koteshwara - Tekkatte"];
 
@@ -487,6 +543,11 @@
     { shopId: "JAYAPLUMB01", name: "Jayalakshmi Plumbing", cat: "plumbing", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "3333" },
     { shopId: "SHOP_CHICKEN_Z1", name: "Chicken - Zone 1", cat: "chicken", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "5294" },
     { shopId: "SHOP_FISH_Z2", name: "Fresh Fish - Zone 2", cat: "fish", zone: "Kundapura - Koteshwara - Tekkatte", pin: "8319" }
+  ];
+
+  const DEFAULT_ITEMS = [
+    { id: "ITM_1", name: "Bangude (Fresh Fish)", price: 180, unit: "1 kg", cat: "fish", shopId: "JAYA09", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", img: "", available: true },
+    { id: "ITM_2", name: "Country Chicken (ನಾಟಿ ಕೋಳಿ)", price: 320, unit: "1 kg", cat: "chicken", shopId: "SHOP_CHICKEN_Z1", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", img: "", available: true }
   ];
 
   const DEFAULT_COUPONS = [
@@ -768,6 +829,7 @@
   }
 
   async function rtdbPut(path, val) {
+    if (!RTDB_BASE) return;
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
@@ -782,13 +844,16 @@
   }
 
   async function rtdbGet(path) {
+    if (!RTDB_BASE) return null;
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
       const res = await fetch(`${RTDB_BASE}/${path}.json`, { signal: controller.signal });
       clearTimeout(timer);
       if (!res.ok) return null;
-      return await res.json();
+      const data = await res.json();
+      if (data && typeof data === "object" && data.error) return null;
+      return data;
     } catch (e) { return null; }
   }
 
@@ -839,20 +904,27 @@
 
   async function pullAdminCloud(forceRender = false) {
     if (!forceRender && isUserTyping()) return;
+    if (!RTDB_BASE) {
+      syncReferralsWithOrders();
+      if (forceRender) renderAll();
+      return;
+    }
+
     const [
-      ordersRaw, ridersRaw, couponsRaw, adsRaw, adInqRaw,
+      ordersRaw, itemsRaw, ridersRaw, couponsRaw, adsRaw, adInqRaw,
       joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw,
       zonesRaw, catsRaw, config, rates, shopsRaw, riderLocs,
       userWdRaw, ownerWdRaw, riderWdRaw, refEarnRaw
     ] = await Promise.all([
-      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
+      rtdbGet("orders"), rtdbGet("items"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
       rtdbGet("join_applications"), rtdbGet("join_requests"), rtdbGet("join_requests_by_id"),
-      rtdbGet("joinApps"), rtdbGet("join_us"), rtdbGet("kundafresh_join_apps_v1"),
+      rtdbGet("joinApps"), rtdbGet("join_us"), rtdbGet("kundaone_join_apps_v1"),
       rtdbGet("zones"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
       rtdbGet("user_withdraws"), rtdbGet("owner_withdraws"), rtdbGet("rider_withdraws"), rtdbGet("refer_earnings")
     ]);
 
     const orders = ordersRaw !== null ? normalizeRtdbArray(ordersRaw) : null;
+    const items = itemsRaw !== null ? normalizeRtdbArray(itemsRaw) : null;
     const riders = ridersRaw !== null ? normalizeRtdbArray(ridersRaw) : null;
     const coupons = couponsRaw !== null ? normalizeRtdbArray(couponsRaw) : null;
     const ads = adsRaw !== null ? normalizeRtdbArray(adsRaw) : null;
@@ -876,6 +948,7 @@
     }
 
     if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    if (Array.isArray(items) && items.length) localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
     if (Array.isArray(riders) && riders.length) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
     if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
     if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
@@ -910,7 +983,7 @@
       getJoinApps()
     );
 
-    const snap = JSON.stringify({ orders, riders, coupons, ads, adInq, mergedJoinApps, zones, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, selectedDateISO });
+    const snap = JSON.stringify({ orders, items, riders, coupons, ads, adInq, mergedJoinApps, zones, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, selectedDateISO });
     if (forceRender || snap !== lastAdminHash) {
       lastAdminHash = snap;
       renderAll();
@@ -918,9 +991,14 @@
   }
 
   async function pushAllAdminCloud() {
+    if (!RTDB_BASE) {
+      toast("ℹ️ Cloud URL ಖಾಲಿಯಾಗಿದೆ — Local ಡೇಟಾ ಸೇವ್ ಆಗಿದೆ.");
+      return;
+    }
     const jApps = getJoinApps();
     await Promise.all([
       rtdbPut("orders", getOrders()),
+      rtdbPut("items", getItems()),
       rtdbPut("riders", getRiders()),
       rtdbPut("coupons", getCoupons()),
       rtdbPut("ads", getMediaAds()),
@@ -938,6 +1016,135 @@
       rtdbPut("refer_earnings", getReferEarnings())
     ]);
     toast("☁️ ಎಲ್ಲಾ Master Data Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
+  }
+
+  function getItems() {
+    const raw = localStorage.getItem(ITEMS_KEY);
+    if (!raw) { localStorage.setItem(ITEMS_KEY, JSON.stringify(DEFAULT_ITEMS)); return [...DEFAULT_ITEMS]; }
+    try { const a = normalizeRtdbArray(JSON.parse(raw)); return a; } catch (e) { return [...DEFAULT_ITEMS]; }
+  }
+  function saveItems(a) {
+    localStorage.setItem(ITEMS_KEY, JSON.stringify(a));
+    rtdbPut("items", a);
+  }
+
+  function addItem() {
+    const name = (document.getElementById("newItemName").value || "").trim();
+    const price = Math.max(1, safeNum(document.getElementById("newItemPrice").value, 0));
+    const unit = (document.getElementById("newItemUnit").value || "1 kg").trim();
+    const cat = document.getElementById("newItemCat").value;
+    const shopId = document.getElementById("newItemShop").value;
+    const zone = document.getElementById("newItemZone").value;
+    const imgRaw = (document.getElementById("newItemImg").value || "").trim();
+    const img = isSafeUrl(imgRaw) ? imgRaw : "";
+
+    if (!name || !price) {
+      toast("Item ಹೆಸರು ಮತ್ತು ಬೆಲೆ ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const items = getItems();
+    items.unshift({
+      id: "ITM_" + Date.now(),
+      name,
+      price,
+      unit,
+      cat,
+      shopId,
+      zone,
+      img,
+      available: true
+    });
+    saveItems(items);
+
+    document.getElementById("newItemName").value = "";
+    document.getElementById("newItemPrice").value = "";
+    document.getElementById("newItemImg").value = "";
+    renderItems();
+    toast(`Item '${name}' (₹${price}) ಸೇರಿಸಲಾಗಿದೆ!`);
+  }
+
+  function toggleItemAvailable(id) {
+    const items = getItems();
+    const it = items.find(x => x && x.id === id);
+    if (!it) return;
+    it.available = it.available === false ? true : false;
+    saveItems(items);
+    renderItems();
+  }
+
+  function deleteItem(id) {
+    saveItems(getItems().filter(x => x && x.id !== id));
+    renderItems();
+    toast("Item ಅಳಿಸಲಾಗಿದೆ.");
+  }
+
+  function renderItems() {
+    const cats = getCats();
+    const shops = getShops();
+    const zones = getZones();
+
+    const catSel = document.getElementById("newItemCat");
+    if (catSel) {
+      const prevC = catSel.value;
+      catSel.innerHTML = cats.map(c => `<option value="${esc(c.key)}">${esc(c.icon)} ${esc(c.label)}</option>`).join("");
+      if (prevC && cats.some(c => c.key === prevC)) catSel.value = prevC;
+    }
+
+    const shopSel = document.getElementById("newItemShop");
+    if (shopSel) {
+      const prevS = shopSel.value;
+      shopSel.innerHTML = `<option value="">-- Any / General Shop --</option>` + shops.map(s => {
+        const sid = s.shopId || s.id;
+        return `<option value="${esc(sid)}">${esc(s.name)} (${esc(sid)})</option>`;
+      }).join("");
+      if (prevS) shopSel.value = prevS;
+    }
+
+    const zoneSel = document.getElementById("newItemZone");
+    if (zoneSel) {
+      const prevZ = zoneSel.value;
+      zoneSel.innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
+      if (prevZ && zones.includes(prevZ)) zoneSel.value = prevZ;
+    }
+
+    const allItems = getItems().filter(Boolean);
+    const badge = document.getElementById("itemsCountBadge");
+    if (badge) badge.textContent = String(allItems.length);
+
+    const q = (document.getElementById("itemSearchInput") ? document.getElementById("itemSearchInput").value : "").toLowerCase().trim();
+    const list = allItems.filter(it => !q ||
+      String(it.name || "").toLowerCase().includes(q) ||
+      String(it.cat || "").toLowerCase().includes(q) ||
+      String(it.shopId || "").toLowerCase().includes(q) ||
+      String(it.zone || "").toLowerCase().includes(q)
+    );
+
+    const box = document.getElementById("itemsListBox");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಯಾವುದೇ Items ಲಭ್ಯವಿಲ್ಲ. ಮೇಲೆ ಹೊಸ Item ಸೇರಿಸಿ.</p>";
+      return;
+    }
+
+    box.innerHTML = list.map(it => {
+      const isAvail = it.available !== false;
+      const catObj = cats.find(c => c.key === it.cat);
+      const catLabel = catObj ? `${catObj.icon} ${catObj.label}` : (it.cat || "General");
+      return `
+        <div class="list-row row-flex">
+          <div>
+            <b>${esc(it.name)}</b> • <span style="color:var(--success); font-weight:800;">₹${safeNum(it.price, 0)}</span> <small style="color:var(--muted);">/ ${esc(it.unit || "1 kg")}</small>
+            <span class="pill ${isAvail ? "live" : "blocked"}" style="margin-left:4px;">${isAvail ? "IN STOCK" : "OUT OF STOCK"}</span><br>
+            <small style="color:var(--muted);">Category: <b>${esc(catLabel)}</b> ${it.shopId ? `• Shop: <b>${esc(it.shopId)}</b>` : ""} • Zone: ${esc(it.zone || "")}</small>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm btn-blue" onclick="toggleItemAvailable('${esc(it.id)}')">${isAvail ? "Stock OFF" : "Stock ON"}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteItem('${esc(it.id)}')">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function getZones() {
@@ -1208,7 +1415,7 @@
       w.status = status;
       w.updatedAt = new Date().toLocaleString();
       saveUserWithdraws(list);
-      await rtdbPut("kundafresh_withdraw_requests_v1", list);
+      await rtdbPut("kundaone_withdraw_requests_v1", list);
     } else if (kind === "OWNER") {
       const list = getOwnerWithdraws();
       const w = list.find(x => x && x.id === id);
@@ -1912,6 +2119,7 @@
     renderStats();
     renderDayWiseTable();
     renderOrders();
+    renderItems();
     renderAllWithdraws();
     renderAdminReferrals();
     renderShopPins();
