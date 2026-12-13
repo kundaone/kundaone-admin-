@@ -78,6 +78,7 @@
     .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .cash-highlight { font-size: 0.9rem; font-weight: 900; color: #065f46; background: #d1fae5; padding: 4px 10px; border-radius: 8px; display: inline-block; margin-top: 6px; }
     .manual-box { margin-top: 10px; padding: 10px; border: 1px dashed #94a3b8; border-radius: 10px; background: #ffffff; }
+    .ad-verify-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0b2545; color: white; padding: 9px 16px; border-radius: 22px; font-size: 0.84rem; font-weight: 700; z-index: 500; display: none; }
   </style>
 </head>
@@ -451,7 +452,13 @@
       <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="addMediaAd()">+ Publish Ad</button>
     </div>
     <div class="card"><h3 style="font-size:1rem;">Published Media Ads</h3><div id="adsListBox"></div></div>
-    <div class="card"><h3 style="font-size:1rem;">📢 Ad Leads & User Commission (₹200)</h3><div id="adInqListBox"></div></div>
+    <div class="card">
+      <h3 style="font-size:1rem;">📢 Ad Leads & Manual Wallet Commission Approval</h3>
+      <small style="color:var(--muted); display:block; margin-top:3px;">
+        WhatsApp ನಲ್ಲಿ Ad Verified ಆದ ನಂತರ ಕಮಿಷನ್ ಮೊತ್ತ (₹) ಬರೆದು <b>Verify & Add to Wallet</b> ಒತ್ತಿದರೆ ಮಾತ್ರ User Wallet ಗೆ ಹಣ ಸೇರುತ್ತದೆ.
+      </small>
+      <div id="adInqListBox"></div>
+    </div>
   </div>
 
   <!-- 9. ZONES MANAGER -->
@@ -524,7 +531,6 @@
 </div>
 
 <script>
-  // Unified New Firebase RTDB Base
   const RTDB_BASE = "https://kundaone-6c532-default-rtdb.firebaseio.com/kundafresh_rtdb";
 
   const ORDERS_KEY = "kundaone_pro_orders_v1";
@@ -1361,6 +1367,29 @@
     try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]")); } catch (e) { return []; }
   }
   function saveAdInquiries(a) { localStorage.setItem(AD_INQ_KEY, JSON.stringify(a)); rtdbPut("ad_inquiries", a); }
+
+  // Manual Ad Commission Credit after WhatsApp Verification
+  function approveAdCommissionToWallet(inqId) {
+    const amtInput = document.getElementById(`adCommAmt_${inqId}`);
+    const amount = Math.max(0, Math.round(safeNum(amtInput ? amtInput.value : 200, 200)));
+    if (amount <= 0) {
+      toast("ಸರಿಯಾದ ಕಮಿಷನ್ ಮೊತ್ತ (₹) ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const list = getAdInquiries();
+    const item = list.find(x => x && String(x.id) === String(inqId));
+    if (!item) return;
+
+    item.commissionEarned = amount;
+    item.walletCredited = true;
+    item.status = "Verified & Credited";
+    item.verifiedAt = new Date().toLocaleString();
+
+    saveAdInquiries(list);
+    renderAdInquiries();
+    toast(`✅ ${item.refUser} ಅವರ Wallet ಗೆ ₹${amount} Ad Commission ಜಮಾ ಆಗಿದೆ!`);
+  }
 
   function getJoinApps() {
     try {
@@ -2277,12 +2306,36 @@
 
   function renderAdInquiries() {
     const list = getAdInquiries().filter(Boolean);
-    document.getElementById("adInqListBox").innerHTML = !list.length ? "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ Ad Inquiry ಬಂದಿಲ್ಲ.</p>" : list.map(q => `
-      <div class="list-row row-flex">
-        <div><b>${esc(q.biz)}</b> (${esc(q.phone)}) — User: <b>${esc(q.refUser)}</b> <span class="pill live">+₹${safeNum(q.commissionEarned, 200)}</span><br><small style="color:var(--muted);">${esc(q.offer || "")} • ${esc(q.createdAt || "")}</small></div>
-        <button type="button" class="btn btn-sm btn-danger" onclick="deleteAdInquiry('${esc(q.id)}')">🗑️</button>
-      </div>
-    `).join("");
+    const box = document.getElementById("adInqListBox");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ Ad Inquiry ಬಂದಿಲ್ಲ.</p>";
+      return;
+    }
+
+    box.innerHTML = list.map(q => {
+      const isCredited = Boolean(q.walletCredited) || q.status === "Verified & Credited";
+      const amtVal = safeNum(q.commissionEarned, 200);
+      return `
+        <div class="list-row">
+          <div class="row-flex">
+            <div>
+              <b>${esc(q.biz)}</b> (${esc(q.phone)}) — User: <b>${esc(q.refUser)}</b>
+              <span class="pill ${isCredited ? "done" : ""}">${isCredited ? `Wallet Credited: +₹${amtVal}` : "Pending Verification"}</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteAdInquiry('${esc(q.id)}')">🗑️</button>
+          </div>
+          <small style="color:var(--muted); display:block; margin-top:4px;">${esc(q.offer || "")} • ${esc(q.createdAt || "")}</small>
+          <div class="ad-verify-box">
+            <span style="font-size:0.75rem; font-weight:800;">Commission (₹):</span>
+            <input type="number" id="adCommAmt_${esc(q.id)}" value="${amtVal}" min="0" style="width:95px; padding:5px 8px; font-weight:800;">
+            <button type="button" class="btn btn-sm btn-success" onclick="approveAdCommissionToWallet('${esc(q.id)}')">
+              ${isCredited ? "✓ Update Wallet ₹" : "✅ Verify & Add to Wallet"}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function renderZones() {
