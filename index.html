@@ -98,7 +98,7 @@
       </div>
       <div>
         <h1>Kunda<span>One</span> Master Admin</h1>
-        <small>Everything You Need. One App. • Items • Join Apps • Rider PIN & OTP • Shop PIN</small>
+        <small id="adminSyncStatus">Everything You Need. One App. • Items • Join Apps • Rider PIN & OTP • Shop PIN</small>
       </div>
     </div>
     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -194,24 +194,25 @@
   <!-- 1B. ITEMS MANAGER -->
   <div id="sec-items" class="sec-pane" style="display:none;">
     <div class="card">
-      <h3 style="font-size:1rem;">➕ Add New Item / Product</h3>
+      <h3 style="font-size:1rem;">➕ Add / Edit Item & Product (Synced with User App)</h3>
       <small style="color:var(--muted); display:block; margin-top:3px;">
-        ಅಂಗಡಿ, Category ಮತ್ತು Zone ಆಯ್ಕೆ ಮಾಡಿ ಹೊಸ Item ಸೇರಿಸಿ.
+        ಇಲ್ಲಿ ಸೇರಿಸಿದ ಅಥವಾ ಬದಲಾಯಿಸಿದ ಎಲ್ಲಾ ಐಟಂಗಳು ತಕ್ಷಣ User App ನಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.
       </small>
+      <input type="hidden" id="editItemId">
       <div class="grid-2" style="margin-top:10px;">
         <div>
           <label>Item ಹೆಸರು (Item Name) *</label>
-          <input type="text" id="newItemName" placeholder="ಉದಾ: Bangude (ಮ್ಯಾಕೆರೆಲ್) / ನಾಟಿ ಕೋಳಿ">
+          <input type="text" id="newItemName" placeholder="ಉದಾ: ಬಂಗುಡೆ (Bangude) / Fan Fitting">
         </div>
         <div>
-          <label>ಬೆಲೆ (Price ₹) *</label>
-          <input type="number" id="newItemPrice" min="1" placeholder="ಉದಾ: 180">
+          <label>ಬೆಲೆ (Price ₹ per 500g / Packet / Service) *</label>
+          <input type="number" id="newItemPrice" min="0" placeholder="ಉದಾ: 120">
         </div>
       </div>
       <div class="grid-3" style="margin-top:6px;">
         <div>
           <label>Unit / Qty Label</label>
-          <input type="text" id="newItemUnit" value="1 kg" placeholder="1 kg / 500 g / 1 pc">
+          <input type="text" id="newItemUnit" value="500g" placeholder="500g / 1 Packet / 1 Service">
         </div>
         <div>
           <label>Category *</label>
@@ -222,7 +223,7 @@
           <select id="newItemShop"></select>
         </div>
       </div>
-      <div class="grid-2" style="margin-top:6px;">
+      <div class="grid-3" style="margin-top:6px;">
         <div>
           <label>Zone *</label>
           <select id="newItemZone"></select>
@@ -231,8 +232,15 @@
           <label>Image URL (ಐಚ್ಛಿಕ)</label>
           <input type="text" id="newItemImg" placeholder="https://example.com/item.jpg">
         </div>
+        <div>
+          <label>Bus Schedule Info (Bus Info ಗೆ ಮಾತ್ರ)</label>
+          <input type="text" id="newItemBusInfo" placeholder="07:15 AM, 08:30 AM...">
+        </div>
       </div>
-      <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="addItem()">+ Add Item</button>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-success" style="flex:2;" onclick="addItem()">💾 Save / Add Item</button>
+        <button type="button" class="btn btn-sm" style="flex:1;" onclick="resetItemForm()">Clear</button>
+      </div>
     </div>
 
     <div class="card">
@@ -250,7 +258,7 @@
       <div class="row-flex">
         <div>
           <h3 style="font-size:1rem;">🤝 Join Us Applications (Shop Owner & Delivery Boy)</h3>
-          <small style="color:var(--muted);">ಇಂದು ಮತ್ತು ನಿನ್ನೆ ಸಲ್ಲಿಕೆಯಾದ ಎಲ್ಲಾ ಅರ್ಜಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ</small>
+          <small style="color:var(--muted);">ಸಲ್ಲಿಕೆಯಾದ ಎಲ್ಲಾ Partner ಅರ್ಜಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ</small>
         </div>
         <button type="button" class="btn btn-sm btn-blue" onclick="pullAdminCloud(true)">🔄 Refresh Apps</button>
       </div>
@@ -352,10 +360,10 @@
     </div>
   </div>
 
-  <!-- 5. WITHDRAWALS (ADMIN ONLY MANUAL ENTRY + PAID -> WALLET ₹0 + PAYMENT SUCCESS) -->
+  <!-- 5. WITHDRAWALS -->
   <div id="sec-withdraws" class="sec-pane" style="display:none;">
     <div class="card">
-      <h3 style="font-size:1rem;">➕ WhatsApp Withdraw Entry (User / Delivery Boy)</h3>
+      <h3 style="font-size:1rem;">➕ WhatsApp Withdraw Entry (User / Delivery Boy / Owner)</h3>
       <small style="color:var(--muted); display:block; margin-top:3px;">
         WhatsApp ಗೆ ಬಂದ Withdraw ವಿವರವನ್ನು ಇಲ್ಲಿ ಸೇರಿಸಿ. ಹಣ ಕಳುಹಿಸಿದ ನಂತರ <b>Paid</b> ಒತ್ತಿದರೆ Wallet <b>₹0</b> ಆಗಿ <b>Payment Success</b> ತೋರಿಸುತ್ತದೆ.
       </small>
@@ -483,7 +491,10 @@
   <!-- 11. CHARGES & PROFIT -->
   <div id="sec-finance" class="sec-pane" style="display:none;">
     <div class="card">
-      <h3 style="font-size:1rem;">💰 Delivery Charges & Profit Configuration</h3>
+      <h3 style="font-size:1rem;">💰 Delivery Charges, Tagline & Profit Configuration</h3>
+      <label>User App Header Tagline</label>
+      <input type="text" id="cfgHeaderTagline" value="Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.">
+
       <div class="mode-switch">
         <button type="button" id="modeBtnFixed" class="mode-btn active" onclick="setProfitMode('fixed')">Fixed ₹ Profit / Item</button>
         <button type="button" id="modeBtnPct" class="mode-btn" onclick="setProfitMode('percent')">Percentage % Commission</button>
@@ -513,9 +524,11 @@
 </div>
 
 <script>
-  const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
+  // Unified New Firebase RTDB Base
+  const RTDB_BASE = "https://kundaone-6c532-default-rtdb.firebaseio.com/kundafresh_rtdb";
 
   const ORDERS_KEY = "kundaone_pro_orders_v1";
+  const CATALOG_KEY = "kundaone_pro_catalog_v2";
   const ITEMS_KEY = "kundaone_master_items_v1";
   const RIDERS_KEY = "kundaone_master_riders_v1";
   const COUPONS_KEY = "kundaone_master_coupons_v1";
@@ -583,9 +596,13 @@
     { shopId: "SHOP_FISH_Z2", name: "Fresh Fish - Zone 2", cat: "fish", zone: "Kundapura - Koteshwara - Tekkatte", pin: "8319" }
   ];
 
+  const Z1 = "Bagvadi - Hemmadi - Noojadi - Haklady";
   const DEFAULT_ITEMS = [
-    { id: "ITM_1", name: "Bangude (Fresh Fish)", price: 180, unit: "1 kg", cat: "fish", shopId: "JAYA09", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", img: "", available: true },
-    { id: "ITM_2", name: "Country Chicken (ನಾಟಿ ಕೋಳಿ)", price: 320, unit: "1 kg", cat: "chicken", shopId: "SHOP_CHICKEN_Z1", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", img: "", available: true }
+    { id: "z1_f1", zone: Z1, shopId: "JAYA09", cat: "fish", name: "ಬಂಗುಡೆ (Bangude)", price: 120, pricePer500g: 120, unit: "500g", inStock: true, available: true, img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_f2", zone: Z1, shopId: "JAYA09", cat: "fish", name: "ಅಂಜಲ್ (Anjal / Seer)", price: 480, pricePer500g: 480, unit: "500g", inStock: true, available: true, img: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_c1", zone: Z1, shopId: "SHOP_CHICKEN_Z1", cat: "chicken", name: "ಬ್ರಾಯ್ಲರ್ ಚಿಕನ್ (Broiler)", price: 115, pricePer500g: 115, unit: "500g", inStock: true, available: true, img: "https://images.unsplash.com/photo-1604503468506-a8da13d82571?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_e1", zone: Z1, shopId: "JAYAELEC01", cat: "electric", name: "Fan Fitting", price: 150, pricePer500g: 150, unit: "1 Service", inStock: true, available: true, img: "" },
+    { id: "z1_p1", zone: Z1, shopId: "JAYAPLUMB01", cat: "plumbing", name: "Tap & Wash Basin Fitting", price: 180, pricePer500g: 180, unit: "1 Service", inStock: true, available: true, img: "" }
   ];
 
   const DEFAULT_COUPONS = [
@@ -605,6 +622,7 @@
   ];
 
   const DEFAULT_CONFIG = {
+    headerTagline: "Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.",
     profitMode: "fixed", fixedProfitPerItem: 25, commissionPct: 15,
     deliveryCharge: 25, serviceVisitCharge: 50, freeDeliveryAbove: 499, packingCharge: 15, extraAddonCharge: 10, extraAddonLabel: "Ice Box & Hygienic Add-on"
   };
@@ -622,6 +640,18 @@
       return Object.entries(val).map(([k, v]) => (v && typeof v === "object" ? { id: v.id || k, ...v } : null)).filter(Boolean);
     }
     return [];
+  }
+
+  function normalizeCatalogItem(it) {
+    const basePrice = safeNum(it.pricePer500g ?? it.price, 0);
+    const isAvail = it.inStock !== false && it.available !== false;
+    return {
+      ...it,
+      price: basePrice,
+      pricePer500g: basePrice,
+      inStock: isAvail,
+      available: isAvail
+    };
   }
 
   function readMergedFromKeys(keysList) {
@@ -977,12 +1007,12 @@
     }
 
     const [
-      ordersRaw, itemsRaw, ridersRaw, couponsRaw, adsRaw, adInqRaw,
+      ordersRaw, catalogRaw, itemsRaw, ridersRaw, couponsRaw, adsRaw, adInqRaw,
       joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw,
       zonesRaw, catsRaw, config, rates, shopsRaw, riderLocs,
       userWdRaw, ownerWdRaw, riderWdRaw, refEarnRaw
     ] = await Promise.all([
-      rtdbGet("orders"), rtdbGet("items"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
+      rtdbGet("orders"), rtdbGet("catalog"), rtdbGet("items"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
       rtdbGet("join_applications"), rtdbGet("join_requests"), rtdbGet("join_requests_by_id"),
       rtdbGet("joinApps"), rtdbGet("join_us"), rtdbGet("kundaone_join_apps_v1"),
       rtdbGet("zones"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
@@ -990,6 +1020,7 @@
     ]);
 
     const orders = ordersRaw !== null ? normalizeRtdbArray(ordersRaw) : null;
+    const catalog = catalogRaw !== null ? normalizeRtdbArray(catalogRaw) : null;
     const items = itemsRaw !== null ? normalizeRtdbArray(itemsRaw) : null;
     const riders = ridersRaw !== null ? normalizeRtdbArray(ridersRaw) : null;
     const coupons = couponsRaw !== null ? normalizeRtdbArray(couponsRaw) : null;
@@ -1014,7 +1045,22 @@
     }
 
     if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-    if (Array.isArray(items) && items.length) localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+
+    const combinedItems = [];
+    if (Array.isArray(catalog)) catalog.forEach(x => combinedItems.push(normalizeCatalogItem(x)));
+    if (Array.isArray(items)) {
+      items.forEach(x => {
+        const norm = normalizeCatalogItem(x);
+        const idx = combinedItems.findIndex(m => String(m.id) === String(norm.id));
+        if (idx >= 0) combinedItems[idx] = { ...combinedItems[idx], ...norm };
+        else combinedItems.unshift(norm);
+      });
+    }
+    if (combinedItems.length) {
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(combinedItems));
+      localStorage.setItem(CATALOG_KEY, JSON.stringify(combinedItems));
+    }
+
     if (Array.isArray(riders) && riders.length) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
     if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
     if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
@@ -1049,9 +1095,13 @@
       getJoinApps()
     );
 
-    const snap = JSON.stringify({ orders, items, riders, coupons, ads, adInq, mergedJoinApps, zones, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, selectedDateISO });
+    const statusEl = document.getElementById("adminSyncStatus");
+    if (statusEl) statusEl.textContent = `🟢 Live Cloud Synced • ${new Date().toLocaleTimeString()}`;
+
+    const snap = JSON.stringify({ orders, combinedItems, riders, coupons, ads, adInq, mergedJoinApps, zones, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, selectedDateISO });
     if (forceRender || snap !== lastAdminHash) {
       lastAdminHash = snap;
+      loadFinanceInputs();
       renderAll();
     }
   }
@@ -1062,9 +1112,11 @@
       return;
     }
     const jApps = getJoinApps();
+    const itemsList = getItems();
     await Promise.all([
       rtdbPut("orders", getOrders()),
-      rtdbPut("items", getItems()),
+      rtdbPut("items", itemsList),
+      rtdbPut("catalog", itemsList),
       rtdbPut("riders", getRiders()),
       rtdbPut("coupons", getCoupons()),
       rtdbPut("ads", getMediaAds()),
@@ -1085,62 +1137,106 @@
   }
 
   function getItems() {
-    const raw = localStorage.getItem(ITEMS_KEY);
-    if (!raw) { localStorage.setItem(ITEMS_KEY, JSON.stringify(DEFAULT_ITEMS)); return [...DEFAULT_ITEMS]; }
-    try { const a = normalizeRtdbArray(JSON.parse(raw)); return a; } catch (e) { return [...DEFAULT_ITEMS]; }
+    const raw = localStorage.getItem(ITEMS_KEY) || localStorage.getItem(CATALOG_KEY);
+    if (!raw) {
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(DEFAULT_ITEMS));
+      localStorage.setItem(CATALOG_KEY, JSON.stringify(DEFAULT_ITEMS));
+      return [...DEFAULT_ITEMS];
+    }
+    try {
+      const a = normalizeRtdbArray(JSON.parse(raw)).map(normalizeCatalogItem);
+      return a;
+    } catch (e) { return [...DEFAULT_ITEMS]; }
   }
   function saveItems(a) {
-    localStorage.setItem(ITEMS_KEY, JSON.stringify(a));
-    rtdbPut("items", a);
+    const norm = a.map(normalizeCatalogItem);
+    localStorage.setItem(ITEMS_KEY, JSON.stringify(norm));
+    localStorage.setItem(CATALOG_KEY, JSON.stringify(norm));
+    rtdbPut("items", norm);
+    rtdbPut("catalog", norm);
+  }
+
+  function resetItemForm() {
+    document.getElementById("editItemId").value = "";
+    document.getElementById("newItemName").value = "";
+    document.getElementById("newItemPrice").value = "";
+    document.getElementById("newItemUnit").value = "500g";
+    document.getElementById("newItemImg").value = "";
+    document.getElementById("newItemBusInfo").value = "";
   }
 
   function addItem() {
+    const editId = (document.getElementById("editItemId").value || "").trim();
     const name = (document.getElementById("newItemName").value || "").trim();
-    const price = Math.max(1, safeNum(document.getElementById("newItemPrice").value, 0));
-    const unit = (document.getElementById("newItemUnit").value || "1 kg").trim();
+    const price = Math.max(0, safeNum(document.getElementById("newItemPrice").value, 0));
+    const unit = (document.getElementById("newItemUnit").value || "500g").trim();
     const cat = document.getElementById("newItemCat").value;
     const shopId = document.getElementById("newItemShop").value;
     const zone = document.getElementById("newItemZone").value;
     const imgRaw = (document.getElementById("newItemImg").value || "").trim();
+    const busInfo = (document.getElementById("newItemBusInfo").value || "").trim();
     const img = isSafeUrl(imgRaw) ? imgRaw : "";
 
-    if (!name || !price) {
+    if (!name || (cat !== "bus" && !price)) {
       toast("Item ಹೆಸರು ಮತ್ತು ಬೆಲೆ ನಮೂದಿಸಿ.");
       return;
     }
 
     const items = getItems();
-    items.unshift({
-      id: "ITM_" + Date.now(),
+    const id = editId || ("ITM_" + Date.now());
+    const idx = items.findIndex(x => String(x.id) === String(id));
+    const itemObj = {
+      id,
       name,
       price,
+      pricePer500g: price,
       unit,
       cat,
       shopId,
       zone,
       img,
-      available: true
-    });
-    saveItems(items);
+      busInfo,
+      inStock: idx >= 0 ? items[idx].inStock !== false : true,
+      available: idx >= 0 ? items[idx].available !== false : true
+    };
 
-    document.getElementById("newItemName").value = "";
-    document.getElementById("newItemPrice").value = "";
-    document.getElementById("newItemImg").value = "";
+    if (idx >= 0) items[idx] = { ...items[idx], ...itemObj };
+    else items.unshift(itemObj);
+
+    saveItems(items);
+    resetItemForm();
     renderItems();
-    toast(`Item '${name}' (₹${price}) ಸೇರಿಸಲಾಗಿದೆ!`);
+    toast(`Item '${name}' (₹${price}) ಸೇವ್ ಆಗಿದೆ!`);
+  }
+
+  function editItem(id) {
+    const it = getItems().find(x => x && String(x.id) === String(id));
+    if (!it) return;
+    document.getElementById("editItemId").value = it.id;
+    document.getElementById("newItemName").value = it.name || "";
+    document.getElementById("newItemPrice").value = safeNum(it.pricePer500g ?? it.price, 0);
+    document.getElementById("newItemUnit").value = it.unit || "500g";
+    document.getElementById("newItemCat").value = it.cat || "fish";
+    document.getElementById("newItemShop").value = it.shopId || "";
+    document.getElementById("newItemZone").value = it.zone || DEFAULT_ZONES[0];
+    document.getElementById("newItemImg").value = it.img || "";
+    document.getElementById("newItemBusInfo").value = it.busInfo || "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function toggleItemAvailable(id) {
     const items = getItems();
-    const it = items.find(x => x && x.id === id);
+    const it = items.find(x => x && String(x.id) === String(id));
     if (!it) return;
-    it.available = it.available === false ? true : false;
+    const nextState = it.inStock === false || it.available === false ? true : false;
+    it.available = nextState;
+    it.inStock = nextState;
     saveItems(items);
     renderItems();
   }
 
   function deleteItem(id) {
-    saveItems(getItems().filter(x => x && x.id !== id));
+    saveItems(getItems().filter(x => x && String(x.id) !== String(id)));
     renderItems();
     toast("Item ಅಳಿಸಲಾಗಿದೆ.");
   }
@@ -1194,17 +1290,19 @@
     }
 
     box.innerHTML = list.map(it => {
-      const isAvail = it.available !== false;
+      const isAvail = it.inStock !== false && it.available !== false;
       const catObj = cats.find(c => c.key === it.cat);
       const catLabel = catObj ? `${catObj.icon} ${catObj.label}` : (it.cat || "General");
+      const priceVal = safeNum(it.pricePer500g ?? it.price, 0);
       return `
         <div class="list-row row-flex">
           <div>
-            <b>${esc(it.name)}</b> • <span style="color:var(--success); font-weight:800;">₹${safeNum(it.price, 0)}</span> <small style="color:var(--muted);">/ ${esc(it.unit || "1 kg")}</small>
+            <b>${esc(it.name)}</b> • <span style="color:var(--success); font-weight:800;">₹${priceVal}</span> <small style="color:var(--muted);">/ ${esc(it.unit || "500g")}</small>
             <span class="pill ${isAvail ? "live" : "blocked"}" style="margin-left:4px;">${isAvail ? "IN STOCK" : "OUT OF STOCK"}</span><br>
             <small style="color:var(--muted);">Category: <b>${esc(catLabel)}</b> ${it.shopId ? `• Shop: <b>${esc(it.shopId)}</b>` : ""} • Zone: ${esc(it.zone || "")}</small>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="editItem('${esc(it.id)}')">✏️ Edit</button>
             <button type="button" class="btn btn-sm btn-blue" onclick="toggleItemAvailable('${esc(it.id)}')">${isAvail ? "Stock OFF" : "Stock ON"}</button>
             <button type="button" class="btn btn-sm btn-danger" onclick="deleteItem('${esc(it.id)}')">🗑️</button>
           </div>
@@ -1278,29 +1376,14 @@
     rtdbPut("join_requests", a);
   }
 
-  function getUserWithdraws() {
-    return readMergedFromKeys(USER_WD_KEYS);
-  }
-  function saveUserWithdraws(a) {
-    writeToAllKeys(USER_WD_KEYS, a);
-    rtdbPut("user_withdraws", a);
-  }
+  function getUserWithdraws() { return readMergedFromKeys(USER_WD_KEYS); }
+  function saveUserWithdraws(a) { writeToAllKeys(USER_WD_KEYS, a); rtdbPut("user_withdraws", a); }
 
-  function getOwnerWithdraws() {
-    return readMergedFromKeys(OWNER_WD_KEYS);
-  }
-  function saveOwnerWithdraws(a) {
-    writeToAllKeys(OWNER_WD_KEYS, a);
-    rtdbPut("owner_withdraws", a);
-  }
+  function getOwnerWithdraws() { return readMergedFromKeys(OWNER_WD_KEYS); }
+  function saveOwnerWithdraws(a) { writeToAllKeys(OWNER_WD_KEYS, a); rtdbPut("owner_withdraws", a); }
 
-  function getRiderWithdraws() {
-    return readMergedFromKeys(RIDER_WD_KEYS);
-  }
-  function saveRiderWithdraws(a) {
-    writeToAllKeys(RIDER_WD_KEYS, a);
-    rtdbPut("rider_withdraws", a);
-  }
+  function getRiderWithdraws() { return readMergedFromKeys(RIDER_WD_KEYS); }
+  function saveRiderWithdraws(a) { writeToAllKeys(RIDER_WD_KEYS, a); rtdbPut("rider_withdraws", a); }
 
   function addManualWithdrawInAdmin() {
     const role = document.getElementById("adminWdRole").value;
@@ -1438,6 +1521,7 @@
 
   function saveFinanceAndRates() {
     const cfg = {
+      headerTagline: (document.getElementById("cfgHeaderTagline").value || DEFAULT_CONFIG.headerTagline).trim(),
       profitMode: document.getElementById("cfgProfitMode").value === "percent" ? "percent" : "fixed",
       fixedProfitPerItem: Math.max(0, safeNum(document.getElementById("cfgFixedProfit").value, 25)),
       commissionPct: Math.max(0, safeNum(document.getElementById("cfgCommission").value, 15)),
@@ -1928,7 +2012,7 @@
         const onDuty = r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false;
         return `<option value="${esc(r.id)}" ${o.assignedRider === r.id ? "selected" : ""}>${esc(r.code)} (${onDuty ? "ON DUTY" : "OFFLINE"})</option>`;
       }).join("");
-      const statusOptions = ["Pending", "Assigned", "Accepted", "Ready for Pickup", "Out for Delivery", "Delivered"].map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("");
+      const statusOptions = ["Pending", "Assigned", "Accepted", "Ready for Pickup", "Out for Delivery", "Delivered", "Cancelled"].map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("");
       const otpDisplay = o.deliveryOtp ? `🔐 OTP: <b>${esc(o.deliveryOtp)}</b> ${o.otpVerified ? "(Verified ✓)" : ""}` : "";
 
       return `
@@ -1942,8 +2026,9 @@
             </div>
           </div>
           <small style="color:var(--muted); display:block; margin-top:3px;">
-            📅 ${esc(formatDisplayDate(extractOrderDateISO(o)))} • 📍 ${esc(o.addr)} (${esc(o.zone)}) • Bill: ₹${safeNum(o.total, 0)} • ${esc(o.paymentMethod || "COD")}
+            📅 ${esc(formatDisplayDate(extractOrderDateISO(o)))} • 📍 ${esc(o.addr)} (${esc(o.zone)}) • Bill: ₹${safeNum(o.total, 0)} • ${esc(o.paymentMethod || "COD")} (${esc(o.paymentStatus || "")})
           </small>
+          <div style="font-size:0.78rem; margin-top:3px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.wt || "")}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
           <div class="grid-2" style="margin-top:8px;">
             <div>
               <label>Assign Delivery Partner</label>
@@ -1971,13 +2056,13 @@
     const rates = getRates();
     const allOrders = getOrders().filter(Boolean);
     const filteredOrders = getFilteredOrders();
-    const unassignedActiveOrders = allOrders.filter(o => o.status !== "Delivered" && !o.assignedRider);
+    const unassignedActiveOrders = allOrders.filter(o => o.status !== "Delivered" && o.status !== "Cancelled" && !o.assignedRider);
 
     const box = document.getElementById("ridersListBox");
     box.innerHTML = getRiders().filter(Boolean).map(r => {
       const myOrders = filteredOrders.filter(o => o.assignedRider === r.id);
       const delivered = myOrders.filter(o => o.status === "Delivered");
-      const activeTasks = allOrders.filter(o => o.assignedRider === r.id && o.status !== "Delivered");
+      const activeTasks = allOrders.filter(o => o.assignedRider === r.id && o.status !== "Delivered" && o.status !== "Cancelled");
 
       const payoutEarned = delivered.reduce((s, o) => s + calcRiderPayout(o, rates), 0);
       const totalKm = delivered.reduce((s, o) => s + Math.max(0, safeNum(o.distanceKm, 3.5)), 0).toFixed(1);
@@ -2240,8 +2325,10 @@
   }
 
   function loadFinanceInputs() {
+    if (isUserTyping()) return;
     const cfg = getConfig();
     const rates = getRates();
+    document.getElementById("cfgHeaderTagline").value = cfg.headerTagline || DEFAULT_CONFIG.headerTagline;
     setProfitMode(cfg.profitMode || "fixed");
     document.getElementById("cfgFixedProfit").value = safeNum(cfg.fixedProfitPerItem, 25);
     document.getElementById("cfgCommission").value = safeNum(cfg.commissionPct, 15);
@@ -2284,7 +2371,7 @@
   loadFinanceInputs();
   renderAll();
   pullAdminCloud(true);
-  setInterval(() => pullAdminCloud(false), 5000);
+  setInterval(() => pullAdminCloud(false), 4000);
 </script>
 </body>
 </html>
