@@ -99,7 +99,7 @@
       </div>
       <div>
         <h1>Kunda<span>One</span> Master Admin</h1>
-        <small id="adminSyncStatus">Everything You Need. One App. • Items • Join Apps • Rider PIN & OTP • Shop PIN</small>
+        <small id="adminSyncStatus">Everything You Need. One App. • Items • COD Limit & Anti-Cancel • Rider & Shop PIN</small>
       </div>
     </div>
     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -176,9 +176,9 @@
     <button type="button" class="nav-btn" onclick="openSection('sec-referrals', this)">🎁 Referrals (₹25) <span id="refEarnedBadge" class="pill live" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-coupons', this)">🎟️ Coupon Manager</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-ads', this)">📺 Ads & Ad Leads</button>
-    <button type="button" class="nav-btn" onclick="openSection('sec-zones', this)">📍 Zones</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-zones', this)">📍 Zones <span id="zoneReqCountBadge" class="pill" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-cats', this)">🗂️ Categories</button>
-    <button type="button" class="nav-btn" onclick="openSection('sec-finance', this)">💰 Charges & Profit</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-finance', this)">💰 Charges, COD Limit & Locks</button>
   </div>
 
   <!-- 1. ORDERS & OTP -->
@@ -461,19 +461,27 @@
     </div>
   </div>
 
-  <!-- 9. ZONES MANAGER -->
+  <!-- 9. ZONES MANAGER & COMING SOON DEMAND VOTES -->
   <div id="sec-zones" class="sec-pane" style="display:none;">
     <div class="card">
-      <h3 style="font-size:1rem;">📍 Delivery & Service Zones</h3>
+      <h3 style="font-size:1rem;">📍 Delivery & Service Zones (Include "COMING SOON" prefix for Upcoming Zones)</h3>
       <div class="inline-add">
-        <input type="text" id="newZoneInput" placeholder="ಉದಾ: Byndoor - Shiroor - Uppunda">
+        <input type="text" id="newZoneInput" placeholder="ಉದಾ: COMING SOON: Byndoor - Shiroor - Uppunda">
         <button type="button" class="btn btn-success" onclick="addZone()">+ Add Zone</button>
       </div>
       <div class="bulk-box">
-        <b style="font-size:0.82rem; color:var(--primary);">⚡ Quick Templates:</b>
+        <b style="font-size:0.82rem; color:var(--primary);">⚡ Quick Templates (Live / Coming Soon):</b>
         <div class="quick-tpl-wrap" id="zoneTemplatesBox"></div>
       </div>
       <div id="zonesListBox" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-flex">
+        <h3 style="font-size:1rem;">🙋‍♂️ Coming Soon Zone Demand Votes (zone_requests)</h3>
+        <span id="zoneVotesTotalPill" class="pill live">0 Requests</span>
+      </div>
+      <div id="zoneDemandRequestsBox" style="margin-top:8px;"></div>
     </div>
   </div>
 
@@ -495,8 +503,72 @@
     </div>
   </div>
 
-  <!-- 11. CHARGES & PROFIT -->
+  <!-- 11. CHARGES, COD LIMIT, DELIVERY CUTOFF, FRESH CATCH LOCK & RAIN MODE -->
   <div id="sec-finance" class="sec-pane" style="display:none;">
+    <div class="card">
+      <div class="row-flex">
+        <h3 style="font-size:1rem;">🛡️ COD Limit & Anti-Fake Order Protection</h3>
+        <span class="pill live">COD Max + Auto-Cancel Lock</span>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>💵 COD ಗರಿಷ್ಠ ಆರ್ಡರ್ ಮಿತಿ (COD Max Limit ₹)</label>
+          <input type="number" id="cfgCodMaxLimit" min="0" value="500">
+        </div>
+        <div>
+          <label>🚫 ಪದೇಪದೇ ಕ್ಯಾನ್ಸಲ್ ಮಿತಿ (Max Cancels Allowed)</label>
+          <input type="number" id="cfgMaxCancelsAllowed" min="1" value="2">
+        </div>
+      </div>
+      <small style="color:var(--muted); display:block; margin-top:6px;">
+        • <b>₹500 (COD Max Limit)</b> ಒಳಗಿನ ಆರ್ಡರ್‌ಗಳಿಗೆ COD + Online (Razorpay) ಎರಡೂ ಇರುತ್ತದೆ.<br>
+        • <b>₹500 ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ</b> ಆರ್ಡರ್‌ಗಳಿಗೆ ಅಥವಾ <b>2+ ಬಾರಿ ಆರ್ಡರ್ ಕ್ಯಾನ್ಸಲ್</b> ಮಾಡಿದ ಕಸ್ಟಮರ್‌ಗೆ <b>Online Payment (Razorpay) ಮಾತ್ರ</b> ತೋರಿಸುತ್ತದೆ.
+      </small>
+    </div>
+
+    <div class="card">
+      <div class="row-flex">
+        <h3 style="font-size:1rem;">🐟 Today's Fresh Catch Status & 🌧 Rain / Heavy Rush Mode</h3>
+        <span id="freshCatchStatusBadge" class="pill live">RATES_OPEN</span>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>🐟 Today's Fresh Catch Status (ಮೀನಿನ ದರ ಅಪ್‌ಡೇಟ್ ಲಾಕ್)</label>
+          <select id="adminFreshCatchStatus">
+            <option value="RATES_OPEN">🟢 RATES_OPEN (ಮೀನಿನ ಆರ್ಡರ್ ಓಪನ್)</option>
+            <option value="UPDATING_MORNING_RATES">🔒 UPDATING_MORNING_RATES (ಬೆಳಗಿನ ದರ ಅಪ್‌ಡೇಟ್ ಲಾಕ್)</option>
+          </select>
+        </div>
+        <div>
+          <label>🌧 Rain / Heavy Rush Mode (+₹15)</label>
+          <select id="adminRainMode">
+            <option value="false">OFF (ಸಾಮಾನ್ಯ ಡೆಲಿವರಿ ಶುಲ್ಕ)</option>
+            <option value="true">ON (🌧 +₹15 ಮಳೆಗಾಲ / ರಶ್ ಶುಲ್ಕ ಸೇರಿಸಿ)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-accent" style="flex:1;" onclick="publishTodaysRatesNow()">📢 Publish Today's Rates (Unlock Fish Ordering)</button>
+      </div>
+
+      <div class="delivery-mode-box" style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-top: 12px;">
+        <label style="font-weight: bold; display: block; margin-bottom: 6px;">
+          🚚 Delivery Timing Mode (ಡೆಲಿವರಿ ಸಮಯದ ಆಯ್ಕೆ)
+        </label>
+        <select id="adminDeliveryMode" style="width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 6px;">
+          <option value="MORNING_SLOT">🌅 Morning Slot Only (ಕಟ್-ಆಫ್ ಸಮಯದವರೆಗೆ ಮಾತ್ರ)</option>
+          <option value="ANYTIME_DELIVERY">⚡ Anytime Delivery (ದಿನಪೂರ್ತಿ ಡೆಲಿವರಿ)</option>
+        </select>
+
+        <label style="font-weight: bold; display: block; margin-bottom: 6px;">
+          ⏰ Morning Cutoff Time (ಬೆಳಗಿನ ಕಟ್-ಆಫ್ ಸಮಯ)
+        </label>
+        <input type="time" id="adminCutoffTime" value="09:30" style="width: 100%; padding: 8px; border-radius: 6px;" />
+      </div>
+    </div>
+
     <div class="card">
       <h3 style="font-size:1rem;">💰 Delivery Charges, Tagline & Profit Configuration</h3>
       <label>User App Header Tagline</label>
@@ -542,6 +614,8 @@
   const AD_INQ_KEY = "kundaone_ad_inquiries_v1";
   const JOIN_APPS_KEY = "kundaone_join_apps_v1";
   const JOIN_REQ_KEY = "kundaone_join_requests_v1";
+  const ZONE_REQUESTS_KEY = "kundaone_zone_requests_v1";
+  const COD_BLOCKED_PHONES_KEY = "kundaone_cod_blocked_phones_v1";
 
   const USER_WD_KEYS = ["kundaone_user_withdraws_v1", "kundafresh_user_withdraws_v1", "kundaone_withdraw_requests_v1"];
   const OWNER_WD_KEYS = ["kundaone_owner_withdraws_v1", "kundafresh_owner_withdraws_v1"];
@@ -562,8 +636,9 @@
     "Maravanthe - Trasi - Gangolli",
     "Basrur - Kandlur - Balkur",
     "Vandse - Kollur - Jadkal",
-    "Saligrama - Kota - Brahmavar",
-    "Udupi - Manipal - Malpe"
+    "COMING SOON: Kollur - Jadkal",
+    "COMING SOON: Byndoor - Shiroor",
+    "COMING SOON: Udupi - Manipal - Malpe"
   ];
 
   const DEFAULT_CATS = [
@@ -630,7 +705,13 @@
   const DEFAULT_CONFIG = {
     headerTagline: "Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.",
     profitMode: "fixed", fixedProfitPerItem: 25, commissionPct: 15,
-    deliveryCharge: 25, serviceVisitCharge: 50, freeDeliveryAbove: 499, packingCharge: 15, extraAddonCharge: 10, extraAddonLabel: "Ice Box & Hygienic Add-on"
+    deliveryCharge: 25, serviceVisitCharge: 50, freeDeliveryAbove: 499, packingCharge: 15, extraAddonCharge: 10, extraAddonLabel: "Ice Box & Hygienic Add-on",
+    deliveryMode: "MORNING_SLOT",
+    cutoffTime: "09:30",
+    freshCatchStatus: "RATES_OPEN",
+    rainMode: false,
+    codMaxLimit: 500,
+    maxCancelsAllowed: 2
   };
 
   let lastAdminHash = "";
@@ -1015,14 +1096,14 @@
     const [
       ordersRaw, catalogRaw, itemsRaw, ridersRaw, couponsRaw, adsRaw, adInqRaw,
       joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw,
-      zonesRaw, catsRaw, config, rates, shopsRaw, riderLocs,
-      userWdRaw, ownerWdRaw, riderWdRaw, refEarnRaw
+      zonesRaw, zoneRequestsRaw, catsRaw, config, rates, shopsRaw, riderLocs,
+      userWdRaw, ownerWdRaw, riderWdRaw, refEarnRaw, codBlockedRaw
     ] = await Promise.all([
       rtdbGet("orders"), rtdbGet("catalog"), rtdbGet("items"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
       rtdbGet("join_applications"), rtdbGet("join_requests"), rtdbGet("join_requests_by_id"),
       rtdbGet("joinApps"), rtdbGet("join_us"), rtdbGet("kundaone_join_apps_v1"),
-      rtdbGet("zones"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
-      rtdbGet("user_withdraws"), rtdbGet("owner_withdraws"), rtdbGet("rider_withdraws"), rtdbGet("refer_earnings")
+      rtdbGet("zones"), rtdbGet("zone_requests"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
+      rtdbGet("user_withdraws"), rtdbGet("owner_withdraws"), rtdbGet("rider_withdraws"), rtdbGet("refer_earnings"), rtdbGet("cod_blocked_phones")
     ]);
 
     const orders = ordersRaw !== null ? normalizeRtdbArray(ordersRaw) : null;
@@ -1033,11 +1114,16 @@
     const ads = adsRaw !== null ? normalizeRtdbArray(adsRaw) : null;
     const adInq = adInqRaw !== null ? normalizeRtdbArray(adInqRaw) : null;
     const zones = zonesRaw !== null ? normalizeRtdbArray(zonesRaw) : null;
+    const zoneRequests = zoneRequestsRaw !== null ? normalizeRtdbArray(zoneRequestsRaw) : null;
     const shops = shopsRaw !== null ? normalizeRtdbArray(shopsRaw) : null;
     const userWd = userWdRaw !== null ? normalizeRtdbArray(userWdRaw) : null;
     const ownerWd = ownerWdRaw !== null ? normalizeRtdbArray(ownerWdRaw) : null;
     const riderWd = riderWdRaw !== null ? normalizeRtdbArray(riderWdRaw) : null;
     const refEarn = refEarnRaw !== null ? normalizeRtdbArray(refEarnRaw) : null;
+
+    if (codBlockedRaw && typeof codBlockedRaw === "object") {
+      localStorage.setItem(COD_BLOCKED_PHONES_KEY, JSON.stringify(codBlockedRaw));
+    }
 
     const cloudJoinSources = [joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw].filter(x => x !== null);
     let localJoin = [];
@@ -1076,13 +1162,17 @@
       localStorage.setItem(JOIN_REQ_KEY, JSON.stringify(mergedJoinApps));
     }
     if (Array.isArray(zones) && zones.length) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
+    if (Array.isArray(zoneRequests)) {
+      const mergedZr = mergeById(zoneRequests, getZoneRequests(), "id");
+      localStorage.setItem(ZONE_REQUESTS_KEY, JSON.stringify(mergedZr));
+    }
     if (catsRaw !== null) {
       const normCats = normalizeCatsList(catsRaw);
       localStorage.setItem(CATS_KEY, JSON.stringify(normCats));
       if (!Array.isArray(catsRaw)) rtdbPut("cats", normCats);
     }
     if (Array.isArray(shops) && shops.length) localStorage.setItem(SHOPS_KEY, JSON.stringify(shops));
-    if (config && typeof config === "object") localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    if (config && typeof config === "object") localStorage.setItem(CONFIG_KEY, JSON.stringify({ ...DEFAULT_CONFIG, ...config }));
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
     if (riderLocs && typeof riderLocs === "object") riderLocationsMap = riderLocs;
     if (Array.isArray(userWd)) writeToAllKeys(USER_WD_KEYS, userWd);
@@ -1104,7 +1194,7 @@
     const statusEl = document.getElementById("adminSyncStatus");
     if (statusEl) statusEl.textContent = `🟢 Live Cloud Synced • ${new Date().toLocaleTimeString()}`;
 
-    const snap = JSON.stringify({ orders, combinedItems, riders, coupons, ads, adInq, mergedJoinApps, zones, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, selectedDateISO });
+    const snap = JSON.stringify({ orders, combinedItems, riders, coupons, ads, adInq, mergedJoinApps, zones, zoneRequests, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, codBlockedRaw, selectedDateISO });
     if (forceRender || snap !== lastAdminHash) {
       lastAdminHash = snap;
       loadFinanceInputs();
@@ -1130,16 +1220,45 @@
       rtdbPut("join_applications", jApps),
       rtdbPut("join_requests", jApps),
       rtdbPut("zones", getZones()),
+      rtdbPut("zone_requests", getZoneRequests()),
       rtdbPut("cats", getCats()),
       rtdbPut("shops", getShops()),
       rtdbPut("config", getConfig()),
       rtdbPut("rates", getRates()),
+      rtdbPut("cod_blocked_phones", getCodBlockedMap()),
       rtdbPut("user_withdraws", getUserWithdraws()),
       rtdbPut("owner_withdraws", getOwnerWithdraws()),
       rtdbPut("rider_withdraws", getRiderWithdraws()),
       rtdbPut("refer_earnings", getReferEarnings())
     ]);
     toast("☁️ ಎಲ್ಲಾ Master Data Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
+  }
+
+  function getCodBlockedMap() {
+    try { return JSON.parse(localStorage.getItem(COD_BLOCKED_PHONES_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function toggleCustomerCodBlock(phone) {
+    const clean = String(phone || "").replace(/\D/g, "");
+    if (!clean) return;
+    const map = getCodBlockedMap();
+    map[clean] = !map[clean];
+    localStorage.setItem(COD_BLOCKED_PHONES_KEY, JSON.stringify(map));
+    rtdbPut("cod_blocked_phones", map);
+    renderOrders();
+    toast(map[clean] ? `🔒 ${clean} ಗೆ COD Block ಆಗಿದೆ (Online Only)` : `🔓 ${clean} ಗೆ COD ಮತ್ತೆ ಅನುಮತಿಸಲಾಗಿದೆ`);
+  }
+
+  function getZoneRequests() {
+    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(ZONE_REQUESTS_KEY) || "[]")); } catch (e) { return []; }
+  }
+  function saveZoneRequests(a) {
+    localStorage.setItem(ZONE_REQUESTS_KEY, JSON.stringify(a));
+    rtdbPut("zone_requests", a);
+  }
+  function deleteZoneRequest(id) {
+    saveZoneRequests(getZoneRequests().filter(x => x && String(x.id) !== String(id)));
+    renderZoneDemandRequests();
+    toast("Demand Request ಅಳಿಸಲಾಗಿದೆ.");
   }
 
   function getItems() {
@@ -1239,6 +1358,7 @@
     it.inStock = nextState;
     saveItems(items);
     renderItems();
+    toast(nextState ? `✅ ${it.name} — In Stock` : `⛔ ${it.name} — Out of Stock (Sold Out Synced)`);
   }
 
   function deleteItem(id) {
@@ -1304,12 +1424,12 @@
         <div class="list-row row-flex">
           <div>
             <b>${esc(it.name)}</b> • <span style="color:var(--success); font-weight:800;">₹${priceVal}</span> <small style="color:var(--muted);">/ ${esc(it.unit || "500g")}</small>
-            <span class="pill ${isAvail ? "live" : "blocked"}" style="margin-left:4px;">${isAvail ? "IN STOCK" : "OUT OF STOCK"}</span><br>
+            <span class="pill ${isAvail ? "live" : "blocked"}" style="margin-left:4px;">${isAvail ? "IN STOCK" : "OUT OF STOCK (Stock ಇಲ್ಲ)"}</span><br>
             <small style="color:var(--muted);">Category: <b>${esc(catLabel)}</b> ${it.shopId ? `• Shop: <b>${esc(it.shopId)}</b>` : ""} • Zone: ${esc(it.zone || "")}</small>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="editItem('${esc(it.id)}')">✏️ Edit</button>
-            <button type="button" class="btn btn-sm btn-blue" onclick="toggleItemAvailable('${esc(it.id)}')">${isAvail ? "Stock OFF" : "Stock ON"}</button>
+            <button type="button" class="btn btn-sm ${isAvail ? "btn-danger" : "btn-success"}" onclick="toggleItemAvailable('${esc(it.id)}')">${isAvail ? "Stock ಇಲ್ಲ (OFF)" : "Stock ON"}</button>
             <button type="button" class="btn btn-sm btn-danger" onclick="deleteItem('${esc(it.id)}')">🗑️</button>
           </div>
         </div>
@@ -1368,7 +1488,6 @@
   }
   function saveAdInquiries(a) { localStorage.setItem(AD_INQ_KEY, JSON.stringify(a)); rtdbPut("ad_inquiries", a); }
 
-  // Manual Ad Commission Credit after WhatsApp Verification
   function approveAdCommissionToWallet(inqId) {
     const amtInput = document.getElementById(`adCommAmt_${inqId}`);
     const amount = Math.max(0, Math.round(safeNum(amtInput ? amtInput.value : 200, 200)));
@@ -1548,6 +1667,12 @@
     document.getElementById("pctProfitBox").style.display = mode === "percent" ? "block" : "none";
   }
 
+  function publishTodaysRatesNow() {
+    document.getElementById("adminFreshCatchStatus").value = "RATES_OPEN";
+    saveFinanceAndRates();
+    toast("📢 Today's Rates Published! Fish ordering Unlocked.");
+  }
+
   function saveFinanceAndRates() {
     const cfg = {
       headerTagline: (document.getElementById("cfgHeaderTagline").value || DEFAULT_CONFIG.headerTagline).trim(),
@@ -1559,7 +1684,13 @@
       freeDeliveryAbove: Math.max(0, safeNum(document.getElementById("cfgFreeAbove").value, 499)),
       packingCharge: Math.max(0, safeNum(document.getElementById("cfgPacking").value, 15)),
       extraAddonCharge: Math.max(0, safeNum(document.getElementById("cfgExtra").value, 10)),
-      extraAddonLabel: (document.getElementById("cfgExtraLabel").value || "Ice Box & Hygienic Add-on").trim()
+      extraAddonLabel: (document.getElementById("cfgExtraLabel").value || "Ice Box & Hygienic Add-on").trim(),
+      deliveryMode: document.getElementById("adminDeliveryMode").value === "ANYTIME_DELIVERY" ? "ANYTIME_DELIVERY" : "MORNING_SLOT",
+      cutoffTime: (document.getElementById("adminCutoffTime").value || "09:30").trim(),
+      freshCatchStatus: document.getElementById("adminFreshCatchStatus").value === "UPDATING_MORNING_RATES" ? "UPDATING_MORNING_RATES" : "RATES_OPEN",
+      rainMode: document.getElementById("adminRainMode").value === "true",
+      codMaxLimit: Math.max(0, safeNum(document.getElementById("cfgCodMaxLimit").value, 500)),
+      maxCancelsAllowed: Math.max(1, safeNum(document.getElementById("cfgMaxCancelsAllowed").value, 2))
     };
     const rates = {
       base: Math.max(0, safeNum(document.getElementById("rateBase").value, 20)),
@@ -1569,8 +1700,9 @@
     localStorage.setItem(RATE_KEY, JSON.stringify(rates));
     rtdbPut("config", cfg);
     rtdbPut("rates", rates);
+    loadFinanceInputs();
     renderAll();
-    toast("Charges, Profit & Rider Rates ಸೇವ್ ಆಗಿದೆ!");
+    toast("COD Limit, Anti-Cancel, Cutoff & Rider Rates ಸೇವ್ ಆಗಿದೆ!");
   }
 
   function addCoupon() {
@@ -2024,6 +2156,8 @@
   function renderOrders() {
     const cfg = getConfig();
     const rates = getRates();
+    const allOrders = getOrders().filter(Boolean);
+    const codBlockedMap = getCodBlockedMap();
     const riders = getRiders().filter(r => r && r.verified && !r.blocked);
     const q = (document.getElementById("orderSearch").value || "").toLowerCase();
     const list = getFilteredOrders().filter(o => !q || String(o.id || "").toLowerCase().includes(q) || String(o.name || "").toLowerCase().includes(q) || String(o.deliveryOtp || "").includes(q));
@@ -2037,6 +2171,12 @@
     box.innerHTML = list.map(o => {
       const prof = calcOrderProfit(o, cfg);
       const payout = calcRiderPayout(o, rates);
+      const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+      const cancelCount = cleanPhone
+        ? allOrders.filter(x => String(x.phone || "").replace(/\D/g, "") === cleanPhone && ["cancelled", "canceled"].includes(String(x.status || "").toLowerCase())).length
+        : 0;
+      const isCodLocked = Boolean(codBlockedMap[cleanPhone]) || cancelCount >= safeNum(cfg.maxCancelsAllowed, 2);
+
       const riderOptions = `<option value="">-- Unassigned --</option>` + riders.map(r => {
         const onDuty = r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false;
         return `<option value="${esc(r.id)}" ${o.assignedRider === r.id ? "selected" : ""}>${esc(r.code)} (${onDuty ? "ON DUTY" : "OFFLINE"})</option>`;
@@ -2050,6 +2190,8 @@
             <b>#${esc(o.id)} • ${esc(o.name)} (${esc(o.phone)})</b>
             <div>
               ${otpDisplay ? `<span class="pill soon" style="margin-right:4px;">${otpDisplay}</span>` : ""}
+              ${o.deliverySlotLabel ? `<span class="pill delivery" style="margin-right:4px;">${esc(o.deliverySlotLabel)}</span>` : ""}
+              <span class="pill ${isCodLocked ? "blocked" : "live"}" style="margin-right:4px;">Cancels: ${cancelCount} ${isCodLocked ? "(Online Only)" : ""}</span>
               <span class="pill live">Profit: ₹${prof}</span>
               <span class="pill">Rider Pay: ₹${payout}</span>
             </div>
@@ -2057,7 +2199,14 @@
           <small style="color:var(--muted); display:block; margin-top:3px;">
             📅 ${esc(formatDisplayDate(extractOrderDateISO(o)))} • 📍 ${esc(o.addr)} (${esc(o.zone)}) • Bill: ₹${safeNum(o.total, 0)} • ${esc(o.paymentMethod || "COD")} (${esc(o.paymentStatus || "")})
           </small>
-          <div style="font-size:0.78rem; margin-top:3px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.wt || "")}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
+          <div style="font-size:0.78rem; margin-top:3px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.wt || "")}${i.cut ? " • " + esc(i.cut) : ""}${i.netWeightLabel ? " • " + esc(i.netWeightLabel) : ""}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
+          ${cleanPhone ? `
+            <div style="margin-top:6px;">
+              <button type="button" class="btn btn-sm ${codBlockedMap[cleanPhone] ? "btn-success" : "btn-danger"}" onclick="toggleCustomerCodBlock('${esc(cleanPhone)}')">
+                ${codBlockedMap[cleanPhone] ? "🔓 Allow COD for Customer" : "🔒 Block COD (Online Only)"}
+              </button>
+            </div>
+          ` : ""}
           <div class="grid-2" style="margin-top:8px;">
             <div>
               <label>Assign Delivery Partner</label>
@@ -2340,12 +2489,18 @@
 
   function renderZones() {
     const zones = getZones();
-    document.getElementById("zonesListBox").innerHTML = zones.map((z, idx) => `
-      <div class="list-row row-flex">
-        <b>📍 ${esc(z)}</b>
-        <button type="button" class="btn btn-sm btn-danger" onclick="deleteZone(${idx})">🗑️</button>
-      </div>
-    `).join("");
+    document.getElementById("zonesListBox").innerHTML = zones.map((z, idx) => {
+      const isSoon = String(z).toUpperCase().includes("COMING SOON");
+      return `
+        <div class="list-row row-flex">
+          <div>
+            <b>📍 ${esc(z)}</b>
+            <span class="pill ${isSoon ? "soon" : "live"}" style="margin-left:5px;">${isSoon ? "COMING SOON" : "LIVE"}</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteZone(${idx})">🗑️</button>
+        </div>
+      `;
+    }).join("");
 
     const tplBox = document.getElementById("zoneTemplatesBox");
     if (tplBox) {
@@ -2354,6 +2509,42 @@
         return `<button type="button" class="tpl-chip" ${exists ? "disabled style='opacity:0.5;'" : ""} onclick="quickAddZone('${esc(t)}')">${exists ? "✓ " : "+ "}${esc(t)}</button>`;
       }).join("");
     }
+    renderZoneDemandRequests();
+  }
+
+  function renderZoneDemandRequests() {
+    const reqs = getZoneRequests().filter(Boolean);
+    const pillTop = document.getElementById("zoneReqCountBadge");
+    if (pillTop) pillTop.textContent = String(reqs.length);
+    const pillInner = document.getElementById("zoneVotesTotalPill");
+    if (pillInner) pillInner.textContent = `${reqs.length} Requests`;
+
+    const box = document.getElementById("zoneDemandRequestsBox");
+    if (!box) return;
+    if (!reqs.length) {
+      box.innerHTML = "<p style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Coming Soon Zone Demand Vote ಬಂದಿಲ್ಲ.</p>";
+      return;
+    }
+
+    const counts = new Map();
+    reqs.forEach(r => {
+      const key = `${r.zone || "Zone"} (${r.village || "-"})`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    const summaryHtml = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, cnt]) => `<span class="pill soon" style="display:inline-block; margin-right:6px; margin-bottom:6px;">🔥 ${esc(k)}: ${cnt} ಜನ</span>`)
+      .join("");
+
+    box.innerHTML = `<div>${summaryHtml}</div>` + reqs.map(r => `
+      <div class="list-row row-flex">
+        <div>
+          <b>${esc(r.name)}</b> • 📞 <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a> • 🏘️ <b>${esc(r.village)}</b><br>
+          <small style="color:var(--muted);">Zone: ${esc(r.zone)} • ${esc(r.createdAt || "")}</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteZoneRequest('${esc(r.id)}')">🗑️</button>
+      </div>
+    `).join("");
   }
 
   function renderCats() {
@@ -2393,6 +2584,27 @@
     document.getElementById("cfgExtraLabel").value = cfg.extraAddonLabel || "Ice Box & Hygienic Add-on";
     document.getElementById("rateBase").value = rates.base;
     document.getElementById("ratePerKm").value = rates.perKm;
+
+    const codLimEl = document.getElementById("cfgCodMaxLimit");
+    if (codLimEl) codLimEl.value = safeNum(cfg.codMaxLimit, 500);
+    const maxCanEl = document.getElementById("cfgMaxCancelsAllowed");
+    if (maxCanEl) maxCanEl.value = safeNum(cfg.maxCancelsAllowed, 2);
+
+    const delModeEl = document.getElementById("adminDeliveryMode");
+    if (delModeEl) delModeEl.value = cfg.deliveryMode || "MORNING_SLOT";
+    const cutoffEl = document.getElementById("adminCutoffTime");
+    if (cutoffEl) cutoffEl.value = cfg.cutoffTime || "09:30";
+    const catchEl = document.getElementById("adminFreshCatchStatus");
+    if (catchEl) catchEl.value = cfg.freshCatchStatus || "RATES_OPEN";
+    const rainEl = document.getElementById("adminRainMode");
+    if (rainEl) rainEl.value = String(Boolean(cfg.rainMode));
+
+    const catchBadge = document.getElementById("freshCatchStatusBadge");
+    if (catchBadge) {
+      const isOpen = (cfg.freshCatchStatus || "RATES_OPEN") === "RATES_OPEN";
+      catchBadge.className = `pill ${isOpen ? "live" : "blocked"}`;
+      catchBadge.textContent = isOpen ? "RATES_OPEN" : "UPDATING_MORNING_RATES";
+    }
   }
 
   function renderAll() {
