@@ -89,6 +89,13 @@
     .village-tag { display: inline-block; background: #e0f2fe; color: #075985; border-radius: 6px; padding: 2px 7px; font-size: 0.71rem; font-weight: 700; margin: 3px 3px 0 0; }
     .toggle-inline { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; margin-top: 4px; }
     .toggle-inline input[type="checkbox"] { width: auto; transform: scale(1.2); cursor: pointer; }
+
+    .sla-alert-banner { padding: 11px 14px; border-radius: 12px; background: #fee2e2; color: #991b1b; border: 2px solid #dc2626; font-size: 0.86rem; font-weight: 900; margin-bottom: 12px; display: none; }
+    .order-sla-late { background: #fef2f2 !important; border: 2px solid #dc2626 !important; }
+    .order-stuck-warn { border-left: 5px solid #dc2626 !important; }
+    .sla-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .radar-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    @media(min-width:640px){ .radar-grid { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
@@ -126,6 +133,19 @@
 
   <div id="adminAlertBanner" class="alert-ring-banner" onclick="stopAdminVisualAlert()">
     🚨 ಹೊಸ ಆರ್ಡರ್ / Halli Courier / Join Us ಅರ್ಜಿ / Ready for Pickup / Withdraw / Ad Inquiry ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
+  </div>
+
+  <div id="adminSlaStuckBanner" class="sla-alert-banner" onclick="this.style.display='none'"></div>
+
+  <div class="card" id="liveRidersRadarCard">
+    <div class="row-flex">
+      <div>
+        <h3 style="font-size:0.98rem;">📡 Live Riders Radar &amp; Stuck Alert Monitor</h3>
+        <small style="color:var(--muted);">Real-time duty status, active orders, GPS map links &amp; 7+ min / &lt;30m stuck alerts</small>
+      </div>
+      <span id="radarSummaryPill" class="pill live">0 ON DUTY</span>
+    </div>
+    <div id="liveRidersRadarBox" class="radar-grid"></div>
   </div>
 
   <div class="date-bar">
@@ -191,6 +211,7 @@
     <button type="button" class="nav-btn" onclick="openSection('sec-cats', this)">🗂️ Categories</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-auto-taxi', this)">🚕 Auto / Taxi <span id="autoTaxiCountBadge" class="pill live" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-finance', this)">💰 Charges, COD Limit & Locks</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-subadmins', this)">🎧 Staff / Sub-Admin Manager <span id="subAdminCountBadge" class="pill live" style="margin-left:3px;">0</span></button>
   </div>
 
   <!-- 1. ORDERS & OTP -->
@@ -3115,6 +3136,7 @@
               <span class="pill ${isCodLocked ? "blocked" : "live"}" style="margin-right:4px;">Cancels: ${cancelCount} ${isCodLocked ? "(Online Only)" : ""}</span>
               <span class="pill live">Profit: ₹${prof}</span>
               <span class="pill">Rider Pay: ₹${payout}</span>
+              ${o.updatedBy ? `<span class="pill delivery" style="margin-left:4px;">👤 Updated By: ${esc(o.updatedBy)}</span>` : ""}
             </div>
           </div>
           <small style="color:var(--muted); display:block; margin-top:3px;">
@@ -4183,6 +4205,853 @@ ${summary}
     }
   }
   window.addEventListener("DOMContentLoaded", syncRiderSettlementsAndLedger);
+})();
+</script>
+
+
+  <!-- 🎧 STAFF / SUB-ADMIN MANAGER -->
+  <div id="sec-subadmins" class="sec-pane" style="display:none;">
+    <div class="card">
+      <div class="row-flex">
+        <div>
+          <h3 style="font-size:1rem;">🎧 Staff / Sub-Admin Manager (Work-From-Home)</h3>
+          <small style="color:var(--muted);">Create unlimited Sub-Admins with Duty Time locks, Allowed Zones, and exact permissions. Synced to <code>kundafresh_rtdb/sub_admins/&lt;username&gt;</code>.</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-blue" onclick="pullSubAdminsFromCloud(true)">🔄 Refresh Staff</button>
+      </div>
+
+      <input type="hidden" id="saEditMode" value="">
+      <div class="grid-3" style="margin-top:10px;">
+        <div>
+          <label>Staff Name *</label>
+          <input type="text" id="saName" placeholder="ಉದಾ: ಕಾವ್ಯ">
+        </div>
+        <div>
+          <label>Username (unique, lowercase) *</label>
+          <input type="text" id="saUsername" placeholder="ಉದಾ: kavya01" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
+        </div>
+        <div>
+          <label>4-Digit PIN *</label>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="saPin" maxlength="6" placeholder="1234">
+            <button type="button" class="btn btn-sm btn-blue" onclick="document.getElementById('saPin').value=String(Math.floor(1000+Math.random()*9000))">🎲</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:6px;">
+        <div>
+          <label>Duty Start Time (IST) *</label>
+          <input type="time" id="saDutyStart" value="08:00">
+        </div>
+        <div>
+          <label>Duty End Time (IST) *</label>
+          <input type="time" id="saDutyEnd" value="20:00">
+        </div>
+        <div>
+          <label>Allowed Zone *</label>
+          <select id="saZoneSelect"><option value="ALL" selected>🌍 All Zones</option></select>
+        </div>
+      </div>
+
+      <div style="margin-top:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px;">
+        <b style="font-size:0.8rem; color:var(--primary); display:block; margin-bottom:6px;">🔐 Permissions (Select allowed sections for Staff App)</b>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="saPermOrders" checked> <span style="font-size:0.78rem;">📦 canManageOrders (View &amp; update order statuses)</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="saPermRiders" checked> <span style="font-size:0.78rem;">🛵 canAssignRiders (Assign/change delivery boys on orders)</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="saPermCallUsersShops" checked> <span style="font-size:0.78rem;">📞 canCallUsersAndShops (Show Call Customer, Shop &amp; Rider buttons)</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="saPermLiveRiders" checked> <span style="font-size:0.78rem;">📡 canViewLiveRiders (Show Live Riders radar &amp; GPS map links)</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="saPermSlaAlerts" checked> <span style="font-size:0.78rem;">🚨 canSeeSlaAlerts (Show Shop Delay &amp; Rider Stuck red alerts)</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="saPermProducts"> <span style="font-size:0.78rem;">🛒 canEditProducts (Update stock, prices &amp; daily fish rates)</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="saPermDrivers"> <span style="font-size:0.78rem;">🚕 canManageDrivers (View/edit Auto &amp; Taxi directory)</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="saPermCouriers"> <span style="font-size:0.78rem;">🚚 canViewCouriers (Manage Kunda Courier orders)</span></label>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-success" style="flex:2;" onclick="saveSubAdminForm()">💾 Save Sub-Admin & Sync Firebase</button>
+        <button type="button" class="btn btn-sm" style="flex:1;" onclick="resetSubAdminForm()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-flex">
+        <h3 style="font-size:1rem;">📋 Registered Staff / Sub-Admins</h3>
+        <small style="color:var(--muted);">Toggle ON/OFF to lock or unlock staff login instantly</small>
+      </div>
+      <div id="subAdminsListBox" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+
+<script id="kundaone-subadmin-manager">
+(function(){
+  const SUB_ADMINS_KEY = "kundaone_sub_admins_v1";
+
+  window.getSubAdminsMap = function() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SUB_ADMINS_KEY) || "{}");
+      return (raw && typeof raw === "object") ? raw : {};
+    } catch (e) { return {}; }
+  };
+
+  window.saveSubAdminsMap = function(map) {
+    localStorage.setItem(SUB_ADMINS_KEY, JSON.stringify(map));
+  };
+
+  window.pullSubAdminsFromCloud = async function(showMsg) {
+    if (typeof rtdbGet !== "function") return;
+    try {
+      const data = await rtdbGet("sub_admins");
+      if (data && typeof data === "object") {
+        window.saveSubAdminsMap(data);
+        window.renderSubAdmins();
+        if (showMsg && typeof toast === "function") toast("🎧 Sub-Admins synced from Firebase!");
+      } else if (showMsg && typeof toast === "function") {
+        toast("No Sub-Admins found in Firebase yet.");
+      }
+    } catch (e) {
+      if (showMsg && typeof toast === "function") toast("Sub-Admin sync failed.");
+    }
+  };
+
+  window.resetSubAdminForm = function() {
+    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setV("saEditMode", "");
+    setV("saName", "");
+    setV("saUsername", "");
+    const uEl = document.getElementById("saUsername");
+    if (uEl) uEl.readOnly = false;
+    setV("saPin", "");
+    setV("saDutyStart", "08:00");
+    setV("saDutyEnd", "20:00");
+    document.getElementById("saPermOrders").checked = true;
+    document.getElementById("saPermRiders").checked = true;
+    document.getElementById("saPermProducts").checked = false;
+    document.getElementById("saPermDrivers").checked = false;
+    document.getElementById("saPermCallUsersShops").checked = true;
+    document.getElementById("saPermLiveRiders").checked = true;
+    document.getElementById("saPermSlaAlerts").checked = true;
+    document.getElementById("saPermCouriers").checked = false;
+  };
+
+  window.editSubAdmin = function(username) {
+    const map = window.getSubAdminsMap();
+    const sa = map[username];
+    if (!sa) return;
+    document.getElementById("saEditMode").value = "1";
+    document.getElementById("saName").value = sa.name || "";
+    const uEl = document.getElementById("saUsername");
+    uEl.value = sa.username || username;
+    uEl.readOnly = true;
+    document.getElementById("saPin").value = sa.pin || "";
+    document.getElementById("saDutyStart").value = sa.dutyStart || "08:00";
+    document.getElementById("saDutyEnd").value = sa.dutyEnd || "20:00";
+    document.getElementById("saZoneSelect").value = sa.allowedZone || "ALL";
+    const perms = sa.permissions || {};
+    document.getElementById("saPermOrders").checked = Boolean(perms.canManageOrders);
+    document.getElementById("saPermRiders").checked = Boolean(perms.canAssignRiders);
+    document.getElementById("saPermProducts").checked = Boolean(perms.canEditProducts);
+    document.getElementById("saPermDrivers").checked = Boolean(perms.canManageDrivers);
+    document.getElementById("saPermCallUsersShops").checked = perms.canCallUsersAndShops !== false;
+    document.getElementById("saPermLiveRiders").checked = perms.canViewLiveRiders !== false;
+    document.getElementById("saPermSlaAlerts").checked = perms.canSeeSlaAlerts !== false;
+    document.getElementById("saPermCouriers").checked = Boolean(perms.canViewCouriers);
+    document.getElementById("saName").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  window.saveSubAdminForm = async function() {
+    const name = (document.getElementById("saName").value || "").trim();
+    const username = (document.getElementById("saUsername").value || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+    const pin = (document.getElementById("saPin").value || "").trim();
+    const dutyStart = document.getElementById("saDutyStart").value || "08:00";
+    const dutyEnd = document.getElementById("saDutyEnd").value || "20:00";
+    const allowedZone = document.getElementById("saZoneSelect").value || "ALL";
+
+    if (!name || !username || pin.length < 4) {
+      if (typeof toast === "function") toast("Staff Name, Username, ಮತ್ತು ಕನಿಷ್ಠ 4-digit PIN ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const map = window.getSubAdminsMap();
+    const existing = map[username] || {};
+    const record = {
+      name,
+      username,
+      pin,
+      dutyStart,
+      dutyEnd,
+      allowedZone,
+      enabled: existing.enabled !== undefined ? existing.enabled : true,
+      permissions: {
+        canManageOrders: Boolean(document.getElementById("saPermOrders").checked),
+        canAssignRiders: Boolean(document.getElementById("saPermRiders").checked),
+        canCallUsersAndShops: Boolean(document.getElementById("saPermCallUsersShops").checked),
+        canViewLiveRiders: Boolean(document.getElementById("saPermLiveRiders").checked),
+        canSeeSlaAlerts: Boolean(document.getElementById("saPermSlaAlerts").checked),
+        canEditProducts: Boolean(document.getElementById("saPermProducts").checked),
+        canManageDrivers: Boolean(document.getElementById("saPermDrivers").checked),
+        canViewCouriers: Boolean(document.getElementById("saPermCouriers").checked)
+      },
+      updatedAt: new Date().toISOString()
+    };
+
+    map[username] = record;
+    window.saveSubAdminsMap(map);
+    if (typeof rtdbPut === "function") await rtdbPut("sub_admins/" + username, record);
+    window.resetSubAdminForm();
+    window.renderSubAdmins();
+    if (typeof toast === "function") toast("🎧 Sub-Admin '" + name + "' (" + username + ") saved to Firebase!");
+  };
+
+  window.toggleSubAdminEnabled = async function(username) {
+    const map = window.getSubAdminsMap();
+    if (!map[username]) return;
+    map[username].enabled = !map[username].enabled;
+    map[username].updatedAt = new Date().toISOString();
+    window.saveSubAdminsMap(map);
+    if (typeof rtdbPut === "function") await rtdbPut("sub_admins/" + username, map[username]);
+    window.renderSubAdmins();
+    if (typeof toast === "function") toast(map[username].enabled ? ("✅ " + username + " ON") : ("🔒 " + username + " OFF (Locked)"));
+  };
+
+  window.deleteSubAdmin = async function(username) {
+    if (!confirm("Delete Sub-Admin '" + username + "'?")) return;
+    const map = window.getSubAdminsMap();
+    delete map[username];
+    window.saveSubAdminsMap(map);
+    if (typeof rtdbPut === "function") await rtdbPut("sub_admins/" + username, null);
+    window.renderSubAdmins();
+    if (typeof toast === "function") toast("Sub-Admin deleted.");
+  };
+
+  window.renderSubAdmins = function() {
+    const zSel = document.getElementById("saZoneSelect");
+    if (zSel && typeof getZones === "function") {
+      const prev = zSel.value || "ALL";
+      const zones = getZones();
+      zSel.innerHTML = '<option value="ALL">🌍 All Zones</option>' + zones.map(z => '<option value="' + esc(z) + '">' + esc(z) + '</option>').join("");
+      zSel.value = (prev === "ALL" || zones.includes(prev)) ? prev : "ALL";
+    }
+
+    const map = window.getSubAdminsMap();
+    const list = Object.values(map).filter(Boolean);
+    const badge = document.getElementById("subAdminCountBadge");
+    if (badge) badge.textContent = String(list.length);
+
+    const box = document.getElementById("subAdminsListBox");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = "<p style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Sub-Admin / Staff ರಚಿಸಿಲ್ಲ.</p>";
+      return;
+    }
+
+    box.innerHTML = list.map(sa => {
+      const p = sa.permissions || {};
+      const permBadges = [
+        p.canManageOrders ? '<span class="pill live">Orders</span>' : "",
+        p.canAssignRiders ? '<span class="pill delivery">Riders</span>' : "",
+        p.canCallUsersAndShops !== false ? '<span class="pill verified">Call</span>' : "",
+        p.canViewLiveRiders !== false ? '<span class="pill delivery">Radar</span>' : "",
+        p.canSeeSlaAlerts !== false ? '<span class="pill blocked">SLA</span>' : "",
+        p.canEditProducts ? '<span class="pill soon">Products</span>' : "",
+        p.canManageDrivers ? '<span class="pill verified">Drivers</span>' : "",
+        p.canViewCouriers ? '<span class="pill delivery">Couriers</span>' : ""
+      ].filter(Boolean).join(" ");
+
+      return '<div class="list-row">' +
+        '<div class="row-flex">' +
+          '<div>' +
+            '<b>🎧 ' + esc(sa.name) + '</b> <span class="pill offline">@' + esc(sa.username) + '</span> ' +
+            '<span class="pill ' + (sa.enabled ? "live" : "blocked") + '">' + (sa.enabled ? "ON (Active)" : "OFF (Locked)") + '</span>' +
+            '<div style="margin-top:4px;">' + (permBadges || '<small style="color:var(--muted);">No permissions</small>') + '</div>' +
+            '<small style="color:var(--muted); display:block; margin-top:4px;">PIN: <b>' + esc(sa.pin) + '</b> • Duty: <b>' + esc(sa.dutyStart || "08:00") + ' – ' + esc(sa.dutyEnd || "20:00") + ' IST</b> • Zone: <b>' + esc(sa.allowedZone || "ALL") + '</b></small>' +
+          '</div>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm ' + (sa.enabled ? "btn-danger" : "btn-success") + '" onclick="toggleSubAdminEnabled(\'' + esc(sa.username) + '\')">' + (sa.enabled ? "Switch OFF" : "Switch ON") + '</button>' +
+            '<button type="button" class="btn btn-sm btn-blue" onclick="editSubAdmin(\'' + esc(sa.username) + '\')">✏️ Edit</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="deleteSubAdmin(\'' + esc(sa.username) + '\')">🗑️</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  };
+
+  window.addEventListener("load", () => {
+    window.renderSubAdmins();
+    setTimeout(() => window.pullSubAdminsFromCloud(false), 1500);
+  });
+})();
+</script>
+
+
+<script id="kundaone-admin-live-ops">
+(function(){
+  const riderTrackHistory = new Map();
+
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function parseOrderAgeMins(o) {
+    const ts = Number(o?.createdTs || o?.ts || (o?.createdAt ? Date.parse(o.createdAt) : 0) || 0);
+    if (!ts || !Number.isFinite(ts)) return 0;
+    return Math.max(0, Math.floor((Date.now() - ts) / 60000));
+  }
+
+  function cleanPhoneNum(p) {
+    return String(p || "").replace(/[^\d+]/g, "");
+  }
+
+  function resolveShopPhone(o) {
+    const shops = typeof getShops === "function" ? getShops() : [];
+    const items = Array.isArray(o?.items) ? o.items : [];
+    const sid = o?.shopId || items[0]?.shopId || "";
+    const found = shops.find(s => s && String(s.shopId || s.id || "").toLowerCase() === String(sid).toLowerCase());
+    return cleanPhoneNum(o?.shopPhone || found?.phone || found?.mobile || items[0]?.shopPhone || "");
+  }
+
+  function resolveRiderPhone(riderId) {
+    if (!riderId) return "";
+    const riders = typeof getRiders === "function" ? getRiders() : [];
+    const r = riders.find(x => x && String(x.id) === String(riderId));
+    const loc = (window.riderLocationsMap && window.riderLocationsMap[riderId]) || {};
+    return cleanPhoneNum(r?.phone || r?.mobile || loc?.phone || "");
+  }
+
+  function computeRiderStuckAlerts() {
+    const riders = typeof getRiders === "function" ? getRiders() : [];
+    const orders = typeof getOrders === "function" ? getOrders() : [];
+    const locs = (typeof riderLocationsMap === "object" && riderLocationsMap) ? riderLocationsMap : {};
+    const now = Date.now();
+    const alerts = [];
+
+    riders.forEach(r => {
+      if (!r || r.blocked) return;
+      const activeOrders = orders.filter(o => o && String(o.assignedRider) === String(r.id) && !["Delivered", "Cancelled", "Canceled"].includes(String(o.status || "")));
+      const loc = locs[r.id];
+      if (!loc || loc.lat === undefined || loc.lng === undefined) return;
+      const lat = Number(loc.lat), lng = Number(loc.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      const updTs = Number(loc.updatedAt || loc.ts || loc.timestamp || now);
+
+      const prev = riderTrackHistory.get(r.id);
+      let movedMeters = Infinity;
+      let sinceMoveMs = 0;
+      if (prev) {
+        movedMeters = haversineMeters(prev.lat, prev.lng, lat, lng);
+        if (movedMeters >= 30) {
+          riderTrackHistory.set(r.id, { lat, lng, lastMovedAt: now, lastSeenAt: updTs });
+          sinceMoveMs = 0;
+        } else {
+          sinceMoveMs = now - prev.lastMovedAt;
+          prev.lastSeenAt = updTs;
+        }
+      } else {
+        riderTrackHistory.set(r.id, { lat, lng, lastMovedAt: updTs, lastSeenAt: updTs });
+        sinceMoveMs = now - updTs;
+      }
+
+      const staleMs = Math.max(sinceMoveMs, now - updTs);
+      const staleMins = Math.floor(staleMs / 60000);
+      if (activeOrders.length > 0 && staleMins >= 7) {
+        alerts.push({
+          riderId: r.id,
+          riderName: r.code || r.name || r.id,
+          mins: staleMins,
+          lat,
+          lng,
+          phone: resolveRiderPhone(r.id),
+          activeCount: activeOrders.length
+        });
+      }
+    });
+    return alerts;
+  }
+
+  window.renderLiveOperationsRadar = function() {
+    const riders = typeof getRiders === "function" ? getRiders() : [];
+    const orders = typeof getOrders === "function" ? getOrders() : [];
+    const locs = (typeof riderLocationsMap === "object" && riderLocationsMap) ? riderLocationsMap : {};
+    const stuckAlerts = computeRiderStuckAlerts();
+
+    const slaLateOrders = orders.filter(o => {
+      if (!o) return false;
+      const st = String(o.status || "").toUpperCase().replace(/[\s-]+/g, "_");
+      const isUnaccepted = ["NEW", "PENDING", "DISPATCHED_TO_STORE"].includes(st);
+      return isUnaccepted && parseOrderAgeMins(o) >= 5;
+    });
+
+    const banner = document.getElementById("adminSlaStuckBanner");
+    if (banner) {
+      const lines = [];
+      if (slaLateOrders.length) {
+        lines.push("🚨 SHOP DELAY SLA: " + slaLateOrders.slice(0, 4).map(o => `#${o.id} (${parseOrderAgeMins(o)}m late)`).join(", "));
+      }
+      if (stuckAlerts.length) {
+        lines.push("⚠️ RIDER STUCK ALERT: " + stuckAlerts.map(a => `${a.riderName} hasn't moved for ${a.mins} mins!`).join(" • "));
+      }
+      if (lines.length) {
+        banner.innerHTML = lines.join("<br>");
+        banner.style.display = "block";
+      } else {
+        banner.style.display = "none";
+      }
+    }
+
+    const onDutyCount = riders.filter(r => r && !r.blocked && r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false).length;
+    const pill = document.getElementById("radarSummaryPill");
+    if (pill) pill.textContent = `${onDutyCount} / ${riders.length} ON DUTY`;
+
+    const box = document.getElementById("liveRidersRadarBox");
+    if (box) {
+      box.innerHTML = riders.filter(Boolean).map(r => {
+        const isOn = !r.blocked && (r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false);
+        const activeCount = orders.filter(o => o && String(o.assignedRider) === String(r.id) && !["Delivered", "Cancelled", "Canceled"].includes(String(o.status || ""))).length;
+        const loc = locs[r.id];
+        const stuck = stuckAlerts.find(a => String(a.riderId) === String(r.id));
+        const mapUrl = (loc && loc.lat && loc.lng) ? `https://maps.google.com/?q=${loc.lat},${loc.lng}` : "";
+        const phone = resolveRiderPhone(r.id);
+
+        return `<div class="list-row ${stuck ? "order-stuck-warn order-sla-late" : ""}" style="margin-top:0;">
+          <div class="row-flex">
+            <b>${esc(r.code || r.id)}</b>
+            <span class="pill ${isOn ? "live" : "blocked"}">${isOn ? "🟢 ON DUTY" : "🔴 OFF DUTY"}</span>
+          </div>
+          <small style="color:var(--muted); display:block; margin-top:4px;">Active Orders: <b>${activeCount}</b> • Zone: ${esc(r.zone || "—")}</small>
+          ${stuck ? `<div style="color:#991b1b; font-weight:900; font-size:0.78rem; margin-top:4px;">⚠️ RIDER STUCK ALERT: ${esc(stuck.riderName)} hasn't moved for ${stuck.mins} mins!</div>` : ""}
+          <div class="sla-actions">
+            ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-blue">📍 View on Map</a>` : `<span class="pill offline">No GPS</span>`}
+            ${phone ? `<a href="tel:${esc(phone)}" class="btn btn-sm btn-success">📞 Call Rider</a>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // Enhance every order card in #ordersListBox with live age timer, 5m SLA alert, and 1-click call buttons
+    const orderCards = document.querySelectorAll("#ordersListBox > .list-row");
+    const filtered = typeof getFilteredOrders === "function" ? getFilteredOrders() : orders;
+    const q = (document.getElementById("orderSearch")?.value || "").toLowerCase();
+    const visibleOrders = filtered.filter(o => !q || String(o.id || "").toLowerCase().includes(q) || String(o.name || "").toLowerCase().includes(q) || String(o.deliveryOtp || "").includes(q));
+
+    orderCards.forEach((card, idx) => {
+      const o = visibleOrders[idx];
+      if (!o) return;
+      card.querySelectorAll(".kundaone-sla-meta").forEach(el => el.remove());
+      card.classList.remove("order-sla-late");
+
+      const ageMins = parseOrderAgeMins(o);
+      const stUpper = String(o.status || "").toUpperCase().replace(/[\s-]+/g, "_");
+      const isClosed = ["DELIVERED", "CANCELLED", "CANCELED"].includes(stUpper);
+      const isShopLate = !isClosed && ["NEW", "PENDING", "DISPATCHED_TO_STORE"].includes(stUpper) && ageMins >= 5;
+
+      const custPhone = cleanPhoneNum(o.phone);
+      const shopPhone = resolveShopPhone(o);
+      const riderPhone = resolveRiderPhone(o.assignedRider);
+
+      const wrap = document.createElement("div");
+      wrap.className = "kundaone-sla-meta";
+      wrap.style.marginTop = "6px";
+
+      let html = `<span class="pill ${isShopLate ? "blocked" : "delivery"}">⏱️ Ordered ${ageMins} mins ago</span>`;
+      if (isShopLate) {
+        card.classList.add("order-sla-late");
+        html += ` <span class="pill blocked">🚨 SHOP NOT ACCEPTED (${ageMins} mins late)</span>`;
+      }
+      html += `<div class="sla-actions">`;
+      if (shopPhone) html += `<a href="tel:${esc(shopPhone)}" class="btn btn-sm btn-danger">📞 Call Shop</a>`;
+      if (custPhone) html += `<a href="tel:${esc(custPhone)}" class="btn btn-sm btn-blue">📞 Call Customer</a>`;
+      if (riderPhone) html += `<a href="tel:${esc(riderPhone)}" class="btn btn-sm btn-success">🛵 Call Rider</a>`;
+      html += `</div>`;
+      wrap.innerHTML = html;
+      card.appendChild(wrap);
+    });
+  };
+
+  const origRenderAll = window.renderAll;
+  if (typeof origRenderAll === "function") {
+    window.renderAll = function() {
+      origRenderAll();
+      window.renderLiveOperationsRadar();
+    };
+  }
+  setInterval(() => {
+    if (typeof window.renderLiveOperationsRadar === "function") window.renderLiveOperationsRadar();
+  }, 15000);
+})();
+</script>
+
+
+<style id="kundaone-admin-adv-ops-css">
+  .ko-filter-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0 12px 0; }
+  @media(min-width:640px){ .ko-filter-cards { grid-template-columns: repeat(4, 1fr); } }
+  .ko-fcard { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center; cursor: pointer; transition: all 0.15s ease; }
+  .ko-fcard:hover { border-color: #f97316; transform: translateY(-1px); }
+  .ko-fcard.active { background: #fff7ed; border-color: #f97316; box-shadow: 0 3px 10px rgba(249,115,22,0.18); }
+  .ko-fcard small { display: block; font-size: 0.72rem; font-weight: 800; color: #64748b; }
+  .ko-fcard b { display: block; font-size: 1.25rem; font-weight: 900; margin-top: 2px; color: #0b2545; }
+  .ko-route-banner { background: #eff6ff; border: 1.5px solid #3b82f6; color: #1e3a8a; padding: 10px 12px; border-radius: 11px; font-size: 0.82rem; font-weight: 800; margin-bottom: 10px; display: none; }
+  .ko-note-row { display: flex; gap: 6px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+  .ko-note-row input { flex: 1; min-width: 180px; padding: 6px 9px; font-size: 0.78rem; border: 1.5px solid #cbd5e1; border-radius: 8px; }
+  .ko-note-saved { font-size: 0.74rem; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; padding: 4px 8px; border-radius: 7px; margin-top: 5px; display: inline-block; }
+  .ko-cancel-badge { font-size: 0.74rem; color: #991b1b; background: #fef2f2; border: 1px solid #fca5a5; padding: 4px 8px; border-radius: 7px; margin-top: 5px; display: inline-block; font-weight: 700; }
+  .ko-loyalty-first { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .ko-loyalty-vip { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+  .ko-addr-verified { background: #dcfce7 !important; color: #166534 !important; border: 1px solid #86efac !important; }
+  .btn-wa { background: #16a34a !important; color: #ffffff !important; }
+</style>
+
+<script id="kundaone-admin-adv-ops-js">
+(function(){
+  let activeAdminOrderFilter = "ALL";
+
+  const CANCEL_REASONS = [
+    "Customer Unreachable",
+    "Item Out of Stock",
+    "Heavy Rain / Zone Issue",
+    "Duplicate / Fake Order"
+  ];
+
+  function escHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function normPhone91(p) {
+    const d = String(p || "").replace(/\D/g, "");
+    if (!d) return "";
+    return d.length > 10 ? d.slice(-10) : d;
+  }
+
+  function buildWhatsAppStatusUrl(o) {
+    const ph = normPhone91(o.phone);
+    if (!ph) return "";
+    const st = String(o.status || "Pending").toLowerCase();
+    const oid = o.id || "";
+    const name = o.name || "Customer";
+    let msg = "";
+    if (st === "accepted" || st === "ready for pickup" || st === "preparing") {
+      msg = `ನಮಸ್ಕಾರ ${name} ಅವರೇ! ನಿಮ್ಮ KundaOne ಆರ್ಡರ್ #${oid} ಸ್ವೀಕರಿಸಲಾಗಿದೆ (Accepted) ಮತ್ತು ಸಿದ್ಧವಾಗುತ್ತಿದೆ. ಧನ್ಯವಾದಗಳು! \nHello ${name}, your KundaOne Order #${oid} is Accepted and being prepared. Thank you!`;
+    } else if (st === "out for delivery") {
+      msg = `ನಮಸ್ಕಾರ ${name} ಅವರೇ! ನಿಮ್ಮ KundaOne ಆರ್ಡರ್ #${oid} ಡೆಲಿವರಿಗೆ ಹೊರಟಿದೆ (Out for Delivery). ಶೀಘ್ರದಲ್ಲೇ ತಲುಪುತ್ತದೆ! \nHello ${name}, your KundaOne Order #${oid} is Out for Delivery and will reach you shortly!`;
+    } else if (st === "delivered") {
+      msg = `ನಮಸ್ಕಾರ ${name} ಅವರೇ! ನಿಮ್ಮ KundaOne ಆರ್ಡರ್ #${oid} ಯಶಸ್ವಿಯಾಗಿ ಡೆಲಿವರಿ ಆಗಿದೆ. ಧನ್ಯವಾದಗಳು! \nHello ${name}, your KundaOne Order #${oid} has been Delivered. Thank you for ordering!`;
+    } else if (st === "cancelled" || st === "canceled") {
+      const rsn = o.cancelReason ? ` (${o.cancelReason})` : "";
+      msg = `ನಮಸ್ಕಾರ ${name} ಅವರೇ, ನಿಮ್ಮ KundaOne ಆರ್ಡರ್ #${oid} ರದ್ದಾಗಿದೆ${rsn}. ಕ್ಷಮಿಸಿ! \nHello ${name}, your KundaOne Order #${oid} has been Cancelled${rsn}. Apologies!`;
+    } else {
+      msg = `ನಮಸ್ಕಾರ ${name} ಅವರೇ! ನಿಮ್ಮ KundaOne ಆರ್ಡರ್ #${oid} ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ. ಮಳೆ/ಟ್ರಾಫಿಕ್ ಕಾರಣ ಸ್ವಲ್ಪ ತಡವಾಗಬಹುದು, ಸಹಕರಿಸಿ. \nHello ${name}, update on your KundaOne Order #${oid} (Status: ${o.status || "Pending"}). If delayed due to rain/rush, we will deliver ASAP!`;
+    }
+    return `https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function orderMatchesFilter(o, filterKey) {
+    if (filterKey === "ALL") return true;
+    const st = String(o.status || "Pending").toLowerCase();
+    if (filterKey === "PENDING") return ["new", "pending", "assigned", "dispatched_to_store"].includes(st);
+    if (filterKey === "READY") return ["accepted", "preparing", "ready for pickup"].includes(st);
+    if (filterKey === "OUT") return st === "out for delivery";
+    if (filterKey === "DELIVERED") return st === "delivered";
+    return true;
+  }
+
+  window.setAdminOrderFilter = function(key) {
+    activeAdminOrderFilter = (activeAdminOrderFilter === key && key !== "ALL") ? "ALL" : key;
+    window.renderAdminAdvOpsUI();
+  };
+
+  window.saveAdminStaffNote = async function(oid) {
+    const inp = document.getElementById("admNoteInp_" + oid);
+    if (!inp) return;
+    const note = inp.value.trim();
+    const orders = typeof getOrders === "function" ? getOrders() : [];
+    const o = orders.find(x => x && String(x.id) === String(oid));
+    if (!o) return;
+    o.staffNote = note;
+    o.staffNoteBy = "Master Admin";
+    o.staffNoteAt = new Date().toLocaleTimeString();
+    if (typeof saveOrders === "function") await saveOrders(orders);
+    if (typeof toast === "function") toast(`📝 Staff Note saved for #${oid}!`);
+    window.renderAdminAdvOpsUI();
+  };
+
+  window.toggleAdminAddressVerified = async function(oid) {
+    const orders = typeof getOrders === "function" ? getOrders() : [];
+    const o = orders.find(x => x && String(x.id) === String(oid));
+    if (!o) return;
+    o.addressVerified = !o.addressVerified;
+    o.addressVerifiedBy = o.addressVerified ? "Master Admin" : "";
+    if (typeof saveOrders === "function") await saveOrders(orders);
+    if (typeof toast === "function") toast(o.addressVerified ? `📍 Address Confirmed for #${oid}` : `Address unverified for #${oid}`);
+    window.renderAdminAdvOpsUI();
+  };
+
+  // Override updateOrderStatus to enforce mandatory Cancel Reason
+  const origUpdateOrderStatus = window.updateOrderStatus;
+  if (typeof origUpdateOrderStatus === "function") {
+    window.updateOrderStatus = async function(oid, st) {
+      if (st === "Cancelled") {
+        const choice = prompt(
+          "Mandatory Cancel Reason for Order #" + oid + ":\n" +
+          "1. Customer Unreachable\n" +
+          "2. Item Out of Stock\n" +
+          "3. Heavy Rain / Zone Issue\n" +
+          "4. Duplicate / Fake Order\n\n" +
+          "Enter 1-4 or type reason:"
+        );
+        if (!choice || !choice.trim()) {
+          if (typeof toast === "function") toast("⚠️ Cancel Reason is required to cancel an order.");
+          if (typeof renderOrders === "function") renderOrders();
+          return;
+        }
+        const trimmed = choice.trim();
+        const reason = /^[1-4]$/.test(trimmed) ? CANCEL_REASONS[Number(trimmed) - 1] : trimmed;
+        const orders = typeof getOrders === "function" ? getOrders() : [];
+        const o = orders.find(x => x && String(x.id) === String(oid));
+        if (o) {
+          o.status = "Cancelled";
+          o.cancelReason = reason;
+          o.cancelledBy = "Master Admin";
+          o.cancelledAt = new Date().toLocaleString();
+          if (typeof saveOrders === "function") await saveOrders(orders);
+          if (typeof syncReferralsWithOrders === "function") syncReferralsWithOrders();
+          if (typeof renderAll === "function") renderAll();
+          if (typeof toast === "function") toast(`❌ Order #${oid} Cancelled: ${reason}`);
+          return;
+        }
+      }
+      return origUpdateOrderStatus(oid, st);
+    };
+  }
+
+  function ensureAdminOrderTopWidgets() {
+    const secOrders = document.querySelector("#sec-orders .card");
+    if (!secOrders) return;
+    if (!document.getElementById("adminOrderFilterCards")) {
+      const div = document.createElement("div");
+      div.id = "adminOrderFilterCards";
+      div.className = "ko-filter-cards";
+      div.innerHTML =
+        '<div class="ko-fcard" data-f="PENDING" onclick="setAdminOrderFilter(\'PENDING\')"><small>New / Pending</small><b id="afCntPending" style="color:#f97316;">0</b></div>' +
+        '<div class="ko-fcard" data-f="READY" onclick="setAdminOrderFilter(\'READY\')"><small>Preparing / Ready</small><b id="afCntReady" style="color:#0284c7;">0</b></div>' +
+        '<div class="ko-fcard" data-f="OUT" onclick="setAdminOrderFilter(\'OUT\')"><small>Out for Delivery</small><b id="afCntOut" style="color:#7c3aed;">0</b></div>' +
+        '<div class="ko-fcard" data-f="DELIVERED" onclick="setAdminOrderFilter(\'DELIVERED\')"><small>Delivered</small><b id="afCntDel" style="color:#16a34a;">0</b></div>';
+      const listBox = document.getElementById("ordersListBox");
+      if (listBox) secOrders.insertBefore(div, listBox);
+    }
+    if (!document.getElementById("adminRouteClubBanner")) {
+      const rb = document.createElement("div");
+      rb.id = "adminRouteClubBanner";
+      rb.className = "ko-route-banner";
+      const listBox = document.getElementById("ordersListBox");
+      if (listBox) secOrders.insertBefore(rb, listBox);
+    }
+  }
+
+  function injectExtraSubAdminPermissions() {
+    const permBox = document.querySelector("#sec-subadmins input#saPermCouriers");
+    if (permBox && !document.getElementById("saPermEditOrderItems")) {
+      const wrap = permBox.closest("div");
+      if (wrap) {
+        const lbl1 = document.createElement("label");
+        lbl1.className = "toggle-inline";
+        lbl1.style.cssText = "margin:0; cursor:pointer;";
+        lbl1.innerHTML = '<input type="checkbox" id="saPermEditOrderItems"> <span style="font-size:0.78rem;">✏️ canEditOrderItems (Edit order items/notes)</span>';
+        const lbl2 = document.createElement("label");
+        lbl2.className = "toggle-inline";
+        lbl2.style.cssText = "margin:0; cursor:pointer;";
+        lbl2.innerHTML = '<input type="checkbox" id="saPermToggleShopStatus"> <span style="font-size:0.78rem;">🏪 canToggleShopStatus (Open/Close shop status)</span>';
+        wrap.appendChild(lbl1);
+        wrap.appendChild(lbl2);
+      }
+    }
+  }
+
+  // Wrap saveSubAdminForm & editSubAdmin to include optional permissions
+  const origSaveSA = window.saveSubAdminForm;
+  if (typeof origSaveSA === "function") {
+    window.saveSubAdminForm = async function() {
+      await origSaveSA();
+      const username = (document.getElementById("saUsername")?.value || "").trim().toLowerCase();
+      if (!username) return;
+      const map = typeof window.getSubAdminsMap === "function" ? window.getSubAdminsMap() : {};
+      const sa = map[username];
+      if (sa) {
+        sa.permissions = sa.permissions || {};
+        sa.permissions.canEditOrderItems = Boolean(document.getElementById("saPermEditOrderItems")?.checked);
+        sa.permissions.canToggleShopStatus = Boolean(document.getElementById("saPermToggleShopStatus")?.checked);
+        if (typeof window.saveSubAdminsMap === "function") window.saveSubAdminsMap(map);
+        if (typeof rtdbPut === "function") await rtdbPut("sub_admins/" + username, sa);
+        if (typeof window.renderSubAdmins === "function") window.renderSubAdmins();
+      }
+    };
+  }
+
+  const origEditSA = window.editSubAdmin;
+  if (typeof origEditSA === "function") {
+    window.editSubAdmin = function(username) {
+      origEditSA(username);
+      const map = typeof window.getSubAdminsMap === "function" ? window.getSubAdminsMap() : {};
+      const sa = map[username];
+      if (sa && sa.permissions) {
+        const el1 = document.getElementById("saPermEditOrderItems");
+        const el2 = document.getElementById("saPermToggleShopStatus");
+        if (el1) el1.checked = Boolean(sa.permissions.canEditOrderItems);
+        if (el2) el2.checked = Boolean(sa.permissions.canToggleShopStatus);
+      }
+    };
+  }
+
+  // Enhance Sub-Admin list with live Working/Break/Offline status & Orders Processed Today
+  const origRenderSA = window.renderSubAdmins;
+  if (typeof origRenderSA === "function") {
+    window.renderSubAdmins = function() {
+      origRenderSA();
+      const map = typeof window.getSubAdminsMap === "function" ? window.getSubAdminsMap() : {};
+      const rows = document.querySelectorAll("#subAdminsListBox > .list-row");
+      const list = Object.values(map).filter(Boolean);
+      rows.forEach((row, idx) => {
+        const sa = list[idx];
+        if (!sa) return;
+        row.querySelectorAll(".ko-sa-live-meta").forEach(x => x.remove());
+        const st = String(sa.shiftStatus || "OFFLINE").toUpperCase();
+        const badgeClass = st === "WORKING" ? "live" : (st === "BREAK" ? "soon" : "offline");
+        const badgeLabel = st === "WORKING" ? "🟢 Working" : (st === "BREAK" ? "☕ On Break" : "🔴 Offline");
+        const processed = Number(sa.ordersProcessedToday || 0);
+        const div = document.createElement("div");
+        div.className = "ko-sa-live-meta";
+        div.style.marginTop = "6px";
+        div.innerHTML =
+          `<span class="pill ${badgeClass}">${badgeLabel}</span> ` +
+          `<span class="pill delivery">📊 Orders Processed Today: ${processed}</span>` +
+          (sa.permissions?.canEditOrderItems ? ' <span class="pill soon">Edit Items</span>' : '') +
+          (sa.permissions?.canToggleShopStatus ? ' <span class="pill verified">Shop Toggle</span>' : '');
+        row.appendChild(div);
+      });
+    };
+  }
+
+  window.renderAdminAdvOpsUI = function() {
+    ensureAdminOrderTopWidgets();
+    injectExtraSubAdminPermissions();
+
+    const allOrders = typeof getOrders === "function" ? getOrders().filter(Boolean) : [];
+    const filtered = typeof getFilteredOrders === "function" ? getFilteredOrders().filter(Boolean) : allOrders;
+
+    // 1. Update 4 Filter Cards counts
+    let cPend = 0, cReady = 0, cOut = 0, cDel = 0;
+    filtered.forEach(o => {
+      if (orderMatchesFilter(o, "PENDING")) cPend++;
+      else if (orderMatchesFilter(o, "READY")) cReady++;
+      else if (orderMatchesFilter(o, "OUT")) cOut++;
+      else if (orderMatchesFilter(o, "DELIVERED")) cDel++;
+    });
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setTxt("afCntPending", cPend);
+    setTxt("afCntReady", cReady);
+    setTxt("afCntOut", cOut);
+    setTxt("afCntDel", cDel);
+    document.querySelectorAll("#adminOrderFilterCards .ko-fcard").forEach(el => {
+      el.classList.toggle("active", el.getAttribute("data-f") === activeAdminOrderFilter);
+    });
+
+    // 2. Smart Route Batching Alert Banner
+    const activeByZone = {};
+    allOrders.forEach(o => {
+      const st = String(o.status || "").toLowerCase();
+      if (["delivered", "cancelled", "canceled"].includes(st)) return;
+      const z = String(o.zone || "").trim();
+      if (!z) return;
+      activeByZone[z] = (activeByZone[z] || 0) + 1;
+    });
+    const clubZones = Object.entries(activeByZone).filter(([, cnt]) => cnt >= 2);
+    const rb = document.getElementById("adminRouteClubBanner");
+    if (rb) {
+      if (clubZones.length) {
+        rb.innerHTML = clubZones.map(([z, cnt]) =>
+          `🔗 Route Clubbing Tip: Multiple active orders (${cnt}) in <b>${escHtml(z)}</b> — assign to the same rider!`
+        ).join("<br>");
+        rb.style.display = "block";
+      } else {
+        rb.style.display = "none";
+      }
+    }
+
+    // 3. Enhance Rider Dropdown options with Active Order Count
+    const riderActiveMap = {};
+    allOrders.forEach(o => {
+      const st = String(o.status || "").toLowerCase();
+      if (!o.assignedRider || ["delivered", "cancelled", "canceled"].includes(st)) return;
+      riderActiveMap[o.assignedRider] = (riderActiveMap[o.assignedRider] || 0) + 1;
+    });
+    const ridersList = typeof getRiders === "function" ? getRiders() : [];
+    document.querySelectorAll("#ordersListBox select").forEach(sel => {
+      if (!String(sel.getAttribute("onchange") || "").includes("assignRider")) return;
+      Array.from(sel.options).forEach(opt => {
+        if (!opt.value) return;
+        const r = ridersList.find(x => x && x.id === opt.value);
+        if (!r) return;
+        const onDuty = r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false;
+        const cnt = riderActiveMap[r.id] || 0;
+        opt.textContent = `${onDuty ? "🟢" : "🔴"} ${r.code || r.id} (${onDuty ? "ON DUTY" : "OFFLINE"} • ${cnt} Active Orders)`;
+      });
+    });
+
+    // 4. Enhance each visible order card with Loyalty Tag, WhatsApp Button, Address Confirmed, Staff Note & Cancel Reason
+    const q = (document.getElementById("orderSearch")?.value || "").toLowerCase();
+    const visibleOrders = filtered.filter(o => !q || String(o.id || "").toLowerCase().includes(q) || String(o.name || "").toLowerCase().includes(q) || String(o.deliveryOtp || "").includes(q));
+    const cards = document.querySelectorAll("#ordersListBox > .list-row");
+
+    cards.forEach((card, idx) => {
+      const o = visibleOrders[idx];
+      if (!o) return;
+      card.style.display = orderMatchesFilter(o, activeAdminOrderFilter) ? "" : "none";
+      card.querySelectorAll(".ko-adv-ops-block").forEach(x => x.remove());
+
+      const ph = normPhone91(o.phone);
+      const prevDelivered = ph
+        ? allOrders.filter(x => normPhone91(x.phone) === ph && String(x.status || "").toLowerCase() === "delivered").length
+        : 0;
+      const loyaltyHtml = prevDelivered === 0
+        ? `<span class="pill ko-loyalty-first">🌟 First Order</span>`
+        : `<span class="pill ko-loyalty-vip">👑 VIP Regular (${prevDelivered} Orders)</span>`;
+
+      const waUrl = buildWhatsAppStatusUrl(o);
+      const isVerified = Boolean(o.addressVerified);
+
+      const block = document.createElement("div");
+      block.className = "ko-adv-ops-block";
+      block.style.marginTop = "7px";
+      block.innerHTML =
+        `<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">` +
+          loyaltyHtml +
+          `<button type="button" class="btn btn-sm ${isVerified ? "ko-addr-verified" : ""}" onclick="toggleAdminAddressVerified('${escHtml(o.id)}')">${isVerified ? "📍 Address Confirmed ✓" : "📍 Confirm Address"}</button>` +
+          (waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-wa">💬 WhatsApp</a>` : "") +
+        `</div>` +
+        (o.cancelReason ? `<div class="ko-cancel-badge">❌ Cancel Reason: ${escHtml(o.cancelReason)}${o.cancelledBy ? " (by " + escHtml(o.cancelledBy) + ")" : ""}</div>` : "") +
+        (o.staffNote ? `<div class="ko-note-saved">📝 Staff Note: ${escHtml(o.staffNote)}${o.staffNoteBy ? " — <b>" + escHtml(o.staffNoteBy) + "</b>" : ""}</div>` : "") +
+        `<div class="ko-note-row">` +
+          `<input type="text" id="admNoteInp_${escHtml(o.id)}" value="${escHtml(o.staffNote || "")}" placeholder="Internal staff note / remark...">` +
+          `<button type="button" class="btn btn-sm btn-blue" onclick="saveAdminStaffNote('${escHtml(o.id)}')">💾 Save Note</button>` +
+        `</div>`;
+      card.appendChild(block);
+    });
+  };
+
+  const origRenderAll2 = window.renderAll;
+  if (typeof origRenderAll2 === "function") {
+    window.renderAll = function() {
+      origRenderAll2();
+      window.renderAdminAdvOpsUI();
+    };
+  }
+  window.addEventListener("load", () => {
+    setTimeout(window.renderAdminAdvOpsUI, 600);
+  });
 })();
 </script>
 
