@@ -80,6 +80,15 @@
     .manual-box { margin-top: 10px; padding: 10px; border: 1px dashed #94a3b8; border-radius: 10px; background: #ffffff; }
     .ad-verify-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0b2545; color: white; padding: 9px 16px; border-radius: 22px; font-size: 0.84rem; font-weight: 700; z-index: 500; display: none; }
+
+    .courier-meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 0.78rem; }
+    @media(min-width:640px){ .courier-meta-grid { grid-template-columns: repeat(4, 1fr); } }
+    .courier-meta-item b { display: block; color: var(--primary); font-size: 0.82rem; margin-top: 2px; }
+    .courier-meta-item small { color: var(--muted); font-size: 0.68rem; font-weight: 700; }
+    .rain-toggle-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: #eff6ff; border: 1.5px solid #93c5fd; margin-top: 10px; flex-wrap: wrap; }
+    .village-tag { display: inline-block; background: #e0f2fe; color: #075985; border-radius: 6px; padding: 2px 7px; font-size: 0.71rem; font-weight: 700; margin: 3px 3px 0 0; }
+    .toggle-inline { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; margin-top: 4px; }
+    .toggle-inline input[type="checkbox"] { width: auto; transform: scale(1.2); cursor: pointer; }
   </style>
 </head>
 <body>
@@ -99,7 +108,7 @@
       </div>
       <div>
         <h1>Kunda<span>One</span> Master Admin</h1>
-        <small id="adminSyncStatus">Everything You Need. One App. • Items • COD Limit & Anti-Cancel • Rider & Shop PIN</small>
+        <small id="adminSyncStatus">Everything You Need. One App. • Items • Courier • COD Limit & Anti-Cancel • Rider & Shop PIN • Wishes</small>
       </div>
     </div>
     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -116,7 +125,7 @@
   </div>
 
   <div id="adminAlertBanner" class="alert-ring-banner" onclick="stopAdminVisualAlert()">
-    🚨 ಹೊಸ ಆರ್ಡರ್ / Join Us ಅರ್ಜಿ / Ready for Pickup / Withdraw / Ad Inquiry ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
+    🚨 ಹೊಸ ಆರ್ಡರ್ / Halli Courier / Join Us ಅರ್ಜಿ / Ready for Pickup / Withdraw / Ad Inquiry ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
   </div>
 
   <div class="date-bar">
@@ -168,6 +177,7 @@
 
   <div class="nav-pills">
     <button type="button" class="nav-btn active" onclick="openSection('sec-orders', this)">📦 Orders & OTP</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-courier', this)">🚚 Halli Courier <span id="courierCountBadge" class="pill delivery" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-items', this)">🛒 Items Manager <span id="itemsCountBadge" class="pill live" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-join', this)">🤝 Join Us Apps <span id="joinPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-rider-live', this)">🛵 Delivery Boy, PIN, Cash & Assign</button>
@@ -175,9 +185,11 @@
     <button type="button" class="nav-btn" onclick="openSection('sec-withdraws', this)">💸 Withdrawals <span id="wdPendingBadge" class="pill" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-referrals', this)">🎁 Referrals (₹25) <span id="refEarnedBadge" class="pill live" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-coupons', this)">🎟️ Coupon Manager</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-wishes', this)">🎉 Wishes <span id="wishesCountBadge" class="pill live" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-ads', this)">📺 Ads & Ad Leads</button>
     <button type="button" class="nav-btn" onclick="openSection('sec-zones', this)">📍 Zones <span id="zoneReqCountBadge" class="pill" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-cats', this)">🗂️ Categories</button>
+    <button type="button" class="nav-btn" onclick="openSection('sec-auto-taxi', this)">🚕 Auto / Taxi <span id="autoTaxiCountBadge" class="pill live" style="margin-left:3px;">0</span></button>
     <button type="button" class="nav-btn" onclick="openSection('sec-finance', this)">💰 Charges, COD Limit & Locks</button>
   </div>
 
@@ -189,6 +201,82 @@
         <input type="text" id="orderSearch" placeholder="🔍 Order ID / ಹೆಸರು / OTP..." oninput="renderOrders()" style="max-width:210px; padding:6px 10px; font-size:0.8rem;">
       </div>
       <div id="ordersListBox"></div>
+    </div>
+  </div>
+
+  <!-- 1A. HALLI COURIER MANAGER & GLOBAL RATE SETTINGS -->
+  <div id="sec-courier" class="sec-pane" style="display:none;">
+    <div class="card">
+      <div class="row-flex">
+        <div>
+          <h3 style="font-size:1rem;">⚙️ Global Courier Rate & Surge Settings (Synced with courier.html)</h3>
+          <small style="color:var(--muted);">Customer prices are auto-calculated in courier.html — no manual per-order price entry or approval needed.</small>
+        </div>
+        <span id="courierRainPill" class="pill offline">Rain Mode: OFF</span>
+      </div>
+
+      <div class="rain-toggle-card">
+        <div>
+          <b style="color:#0b2545;">🌧️ One-Click Rain Mode (+₹15 Surge)</b>
+          <small style="display:block; color:#1e3a8a;">Toggle syncs directly to courier.html rain surge banner & pricing.</small>
+        </div>
+        <button type="button" id="courierRainToggleBtn" class="btn btn-sm btn-blue" onclick="toggleCourierRainModeOneClick()">🌧️ Turn Rain Mode ON (+₹15)</button>
+      </div>
+
+      <div class="grid-3" style="margin-top:10px;">
+        <div>
+          <label>Customer Base Fare (₹)</label>
+          <input type="number" id="cRateBaseFare" min="0" value="30">
+        </div>
+        <div>
+          <label>Base KM (km)</label>
+          <input type="number" id="cRateBaseKm" min="0" step="0.5" value="2">
+        </div>
+        <div>
+          <label>Customer Per KM (₹)</label>
+          <input type="number" id="cRatePerKm" min="0" value="7">
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:6px;">
+        <div>
+          <label>Weight Slab 0–2 kg (₹)</label>
+          <input type="number" id="cRateW02" min="0" value="0">
+        </div>
+        <div>
+          <label>Weight Slab 2–5 kg (₹)</label>
+          <input type="number" id="cRateW25" min="0" value="15">
+        </div>
+        <div>
+          <label>Weight Slab 5–10 kg (₹)</label>
+          <input type="number" id="cRateW510" min="0" value="30">
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:6px;">
+        <div>
+          <label>Rider Base Fare (₹)</label>
+          <input type="number" id="cRateRiderBase" min="0" value="20">
+        </div>
+        <div>
+          <label>Rider Per KM (₹)</label>
+          <input type="number" id="cRateRiderPerKm" min="0" value="5">
+        </div>
+        <div>
+          <label>Rain Surge Amount (₹)</label>
+          <input type="number" id="cRateRainSurge" min="0" value="15">
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="saveCourierSettings()">💾 Save Courier Rates & Sync to Firebase</button>
+    </div>
+
+    <div class="card">
+      <div class="row-flex">
+        <h3 style="font-size:1rem;">📦 Incoming Halli Courier Orders</h3>
+        <input type="text" id="courierSearch" placeholder="🔍 ID / Sender / Receiver / OTP..." oninput="renderCourierOrders()" style="max-width:220px; padding:6px 10px; font-size:0.8rem;">
+      </div>
+      <div id="courierOrdersListBox" style="margin-top:8px;"></div>
     </div>
   </div>
 
@@ -437,6 +525,62 @@
     </div>
   </div>
 
+  <!-- 7A. WISHES MANAGER -->
+  <div id="sec-wishes" class="sec-pane" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:1rem;">🎉 Add / Publish Wishes (Festival, Morning, Birthday & Greetings)</h3>
+      <small style="color:var(--muted); display:block; margin-top:3px;">
+        ಇಲ್ಲಿ ಸೇರಿಸಿದ ಶುಭಾಶಯಗಳು Firebase RTDB (`wishes`) ಹಾಗೂ User/Partner App ಜೊತೆ ಸಿಂಕ್ ಆಗುತ್ತವೆ.
+      </small>
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label>Wish Title *</label>
+          <input type="text" id="wishTitleInput" placeholder="ಉದಾ: ಯುಗಾದಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು">
+        </div>
+        <div>
+          <label>Category / Type</label>
+          <select id="wishTypeSelect">
+            <option value="Festival">🪔 Festival</option>
+            <option value="Morning">🌅 Morning Wish</option>
+            <option value="Birthday">🎂 Birthday / Special</option>
+            <option value="Offer">🎁 Offer Greeting</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label>Target Audience</label>
+          <select id="wishTargetSelect">
+            <option value="ALL">🌍 All (Users, Shops & Riders)</option>
+            <option value="USERS">👤 Users Only</option>
+            <option value="SHOPS">🏪 Shop Owners</option>
+            <option value="RIDERS">🛵 Delivery Boys</option>
+          </select>
+        </div>
+        <div>
+          <label>Icon / Emoji</label>
+          <input type="text" id="wishIconInput" value="🎉" maxlength="4">
+        </div>
+      </div>
+      <label>Message *</label>
+      <textarea id="wishMessageInput" rows="2" placeholder="ನಮ್ಮ ಊರಿನ ಎಲ್ಲಾ ಗ್ರಾಹಕರಿಗೆ ಹಾಗೂ ಪಾಲುದಾರರಿಗೆ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು..."></textarea>
+      <button type="button" class="btn btn-success" style="width:100%; margin-top:10px;" onclick="addWish()">🎉 Publish Wish</button>
+
+      <div class="bulk-box">
+        <b style="font-size:0.82rem; color:var(--primary);">⚡ Quick Wish Templates:</b>
+        <div class="quick-tpl-wrap" id="wishTemplatesBox"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-flex">
+        <h3 style="font-size:1rem;">📋 Saved & Live Wishes</h3>
+        <span id="wishesActiveLabel" class="pill live">0 Active</span>
+      </div>
+      <div id="wishesListBox" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
   <!-- 8. MEDIA ADS & INQUIRIES -->
   <div id="sec-ads" class="sec-pane" style="display:none;">
     <div class="card">
@@ -464,11 +608,45 @@
   <!-- 9. ZONES MANAGER & COMING SOON DEMAND VOTES -->
   <div id="sec-zones" class="sec-pane" style="display:none;">
     <div class="card">
-      <h3 style="font-size:1rem;">📍 Delivery & Service Zones (Include "COMING SOON" prefix for Upcoming Zones)</h3>
-      <div class="inline-add">
-        <input type="text" id="newZoneInput" placeholder="ಉದಾ: COMING SOON: Byndoor - Shiroor - Uppunda">
-        <button type="button" class="btn btn-success" onclick="addZone()">+ Add Zone</button>
+      <h3 style="font-size:1rem;">📍 Delivery & Service Zones (City/Taluk & Zone-Wise Villages)</h3>
+      <small style="color:var(--muted); display:block; margin-top:3px;">
+        Include "COMING SOON" prefix for Upcoming Zones. Group multiple small villages under one Zone using comma-separated names.
+      </small>
+      <input type="hidden" id="editZoneIndex" value="">
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>City / Taluk *</label>
+          <select id="newZoneCitySelect">
+            <option value="Kundapura">Kundapura</option>
+            <option value="Byndoor">Byndoor</option>
+            <option value="Brahmavara">Brahmavara</option>
+            <option value="Udupi">Udupi</option>
+            <option value="Karkala">Karkala</option>
+            <option value="Bhatkal">Bhatkal</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Zone Status</label>
+          <select id="newZoneStatusSelect">
+            <option value="LIVE">🟢 LIVE</option>
+            <option value="COMING_SOON">🟠 COMING SOON</option>
+          </select>
+        </div>
       </div>
+      <div style="margin-top:6px;">
+        <label>Zone Name *</label>
+        <input type="text" id="newZoneInput" placeholder="ಉದಾ: Bagvadi - Hemmadi - Noojadi - Haklady">
+      </div>
+      <div style="margin-top:6px;">
+        <label>Villages / Areas List (comma-separated)</label>
+        <input type="text" id="newZoneVillagesInput" placeholder="ಉದಾ: Hemmadi, Bagvadi, Noojadi, Haklady, Tallur, Katbelthur">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="saveZoneBtn" class="btn btn-success" style="flex:2;" onclick="addZone()">+ Add Zone</button>
+        <button type="button" class="btn btn-sm" style="flex:1;" onclick="resetZoneForm()">Clear</button>
+      </div>
+
       <div class="bulk-box">
         <b style="font-size:0.82rem; color:var(--primary);">⚡ Quick Templates (Live / Coming Soon):</b>
         <div class="quick-tpl-wrap" id="zoneTemplatesBox"></div>
@@ -570,6 +748,46 @@
     </div>
 
     <div class="card">
+      <h3 style="font-size:1rem;">🚚 Dynamic Km-Based Delivery Fee & Platform Fee Control</h3>
+      <small style="color:var(--muted); display:block; margin-top:3px;">
+        No fixed ₹50 cap — increase, decrease, or turn fees ON/OFF anytime and sync directly to the cloud.
+      </small>
+      <div class="grid-3" style="margin-top:8px;">
+        <div>
+          <label>Base Delivery Charge (₹)</label>
+          <input type="number" id="cfgBaseDeliveryCharge" min="0" value="20">
+        </div>
+        <div>
+          <label>Base Distance Included (km)</label>
+          <input type="number" id="cfgBaseDistanceKm" min="0" step="0.5" value="2">
+        </div>
+        <div>
+          <label>Extra Per-Km Charge after Base Distance (₹/km)</label>
+          <input type="number" id="cfgExtraPerKmCharge" min="0" step="0.5" value="8">
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>Platform / Support Fee (₹)</label>
+          <input type="number" id="cfgPlatformFee" min="0" value="5">
+          <div class="toggle-inline">
+            <input type="checkbox" id="cfgPlatformFeeEnabled" checked>
+            <span style="font-size:0.78rem; font-weight:700; color:var(--primary);">Enable Platform / Support Fee (Uncheck for ₹0 launch offer)</span>
+          </div>
+        </div>
+        <div>
+          <label>Free Delivery Minimum Order Amount (₹)</label>
+          <input type="number" id="cfgFreeAbove" min="0" value="499">
+          <div class="toggle-inline">
+            <input type="checkbox" id="cfgFreeDeliveryEnabled" checked>
+            <span style="font-size:0.78rem; font-weight:700; color:var(--primary);">Enable Free Delivery Above Min Order</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
       <h3 style="font-size:1rem;">💰 Delivery Charges, Tagline & Profit Configuration</h3>
       <label>User App Header Tagline</label>
       <input type="text" id="cfgHeaderTagline" value="Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.">
@@ -582,16 +800,16 @@
       <div id="fixedProfitBox"><label>Fixed Profit per Item/Unit (₹)</label><input type="number" id="cfgFixedProfit" value="25"></div>
       <div id="pctProfitBox" style="display:none;"><label>Commission Percentage (%)</label><input type="number" id="cfgCommission" value="15"></div>
       <div class="grid-2">
-        <div><label>Delivery Charge (₹)</label><input type="number" id="cfgDelivery" value="25"></div>
+        <div><label>Legacy / Fallback Delivery Charge (₹)</label><input type="number" id="cfgDelivery" value="25"></div>
         <div><label>Service Visit Charge (₹)</label><input type="number" id="cfgServiceVisit" value="50"></div>
       </div>
       <div class="grid-2">
-        <div><label>Free Delivery Above (₹)</label><input type="number" id="cfgFreeAbove" value="499"></div>
         <div><label>Packing Charge (₹)</label><input type="number" id="cfgPacking" value="15"></div>
-      </div>
-      <div class="grid-2">
         <div><label>Extra Add-on Charge (₹)</label><input type="number" id="cfgExtra" value="10"></div>
-        <div><label>Extra Add-on Label</label><input type="text" id="cfgExtraLabel" value="Ice Box & Hygienic Add-on"></div>
+      </div>
+      <div style="margin-top:6px;">
+        <label>Extra Add-on Label</label>
+        <input type="text" id="cfgExtraLabel" value="Ice Box & Hygienic Add-on">
       </div>
       <div class="grid-2">
         <div><label>Rider Base Pay / Order (₹)</label><input type="number" id="rateBase" value="20"></div>
@@ -602,19 +820,193 @@
   </div>
 </div>
 
+  <!-- AUTO / TAXI DRIVERS MANAGER -->
+  <div id="sec-auto-taxi" class="sec-pane" style="display:none;">
+    <!-- 5. Auto-Alert Banner for Expiring Drivers / Insurance / FC -->
+    <div id="atExpiryAlertBanner" style="display:none; background:#fff7ed; border:2px solid #f97316; color:#9a3412; padding:12px 14px; border-radius:12px; margin-bottom:12px; font-size:0.84rem; font-weight:700;"></div>
+
+    <!-- Top Stats & Bulk Actions -->
+    <div class="card">
+      <div class="row-flex" style="margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <h3 style="font-size:1.05rem;">🚕 Auto / Taxi Management</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-accent" onclick="bulkSendMonthlyReports()">📊 Bulk Send Monthly Report</button>
+          <button type="button" class="btn btn-sm btn-blue" onclick="pullAutoTaxiFromCloud(true)">☁️ Sync Cloud</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div style="background:#dcfce7; border:1px solid #86efac; padding:10px; border-radius:10px; text-align:center;">
+          <div style="font-size:0.75rem; color:#166534; font-weight:700;">Active Drivers</div>
+          <div id="atStatActive" style="font-size:1.35rem; font-weight:900; color:#16a34a;">0</div>
+        </div>
+        <div style="background:#fee2e2; border:1px solid #fca5a5; padding:10px; border-radius:10px; text-align:center;">
+          <div style="font-size:0.75rem; color:#991b1b; font-weight:700;">Expired / Off</div>
+          <div id="atStatExpired" style="font-size:1.35rem; font-weight:900; color:#dc2626;">0</div>
+        </div>
+        <div style="background:#e0f2fe; border:1px solid #7dd3fc; padding:10px; border-radius:10px; text-align:center;">
+          <div style="font-size:0.75rem; color:#075985; font-weight:700;">Total Monthly Clicks</div>
+          <div id="atStatClicks" style="font-size:1.35rem; font-weight:900; color:#0284c7;">0</div>
+        </div>
+      </div>
+
+      <!-- 4. Stand / Zone Demand Analytics Card -->
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:10px 12px; margin-bottom:4px;">
+        <div class="row-flex" style="margin-bottom:6px;">
+          <h4 style="font-size:0.88rem; color:var(--primary);">📈 Stand / Zone Demand Analytics</h4>
+          <small style="color:var(--muted);">Highest demand stands ranked by clicks</small>
+        </div>
+        <div id="atStandAnalyticsBox" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <small style="color:var(--muted);">No stand data yet.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Subscription Plans & Listing Fee Section -->
+    <div class="card">
+      <div class="row-flex" style="cursor:pointer;" onclick="const b=document.getElementById('atPlansBody'); b.style.display=b.style.display==='none'?'block':'none';">
+        <h3 style="font-size:0.98rem;">💳 Subscription Plans & Monthly Listing Fee (Cloud Synced)</h3>
+        <span class="pill live">Tap to Expand / Collapse</span>
+      </div>
+      <div id="atPlansBody" style="margin-top:10px;">
+        <small style="color:var(--muted); display:block; margin-bottom:8px;">
+          These fees sync directly to Firebase RTDB (<code>config/autoTaxiPlans</code> &amp; <code>config/autoTaxiMonthlyFee</code>) for the User App's Self-Recharge popup.
+        </small>
+        <div class="grid-2">
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px;">
+            <b style="font-size:0.84rem; color:var(--primary);">🛺 Standard Plan</b>
+            <div class="grid-2" style="margin-top:4px;">
+              <div><label>Price (₹)</label><input type="number" id="atPlanStdPrice" value="99" min="0"></div>
+              <div><label>Validity (Days)</label><input type="number" id="atPlanStdDays" value="30" min="1"></div>
+            </div>
+          </div>
+          <div style="background:#fefce8; border:1px solid #fde047; border-radius:10px; padding:10px;">
+            <b style="font-size:0.84rem; color:#854d0e;">⭐ VIP Top-Pin Plan</b>
+            <div class="grid-2" style="margin-top:4px;">
+              <div><label>Price (₹)</label><input type="number" id="atPlanVipPrice" value="199" min="0"></div>
+              <div><label>Validity (Days)</label><input type="number" id="atPlanVipDays" value="30" min="1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <div>
+            <label>Default Monthly Listing Fee (₹)</label>
+            <input type="number" id="atDefaultMonthlyFee" value="150" min="0">
+          </div>
+          <div>
+            <label>Self-Recharge Link (used in WhatsApp reminders)</label>
+            <input type="text" id="atRechargeLink" value="https://user.kundaone.com/">
+          </div>
+        </div>
+        <button type="button" class="btn btn-success" style="width:100%; margin-top:10px;" onclick="saveAutoTaxiPlans()">💾 Save Plans & Sync to Cloud</button>
+      </div>
+    </div>
+
+    <!-- 1. Add / Edit Driver Form with All Badges & Optional Fields -->
+    <div class="card">
+      <h3 style="font-size:1rem; margin-bottom:6px;" id="atFormTitle">➕ Add New Auto / Taxi Driver</h3>
+      <input type="hidden" id="atEditId" value="">
+      <div class="grid-2" style="margin-top:6px;">
+        <div><label>Driver Name *</label><input type="text" id="atName" placeholder="ಉದಾ: ರಾಜೇಶ್ ಶೆಟ್ಟಿ"></div>
+        <div><label>Phone (10 digits) *</label><input type="tel" id="atPhone" maxlength="10" placeholder="9876543210"></div>
+      </div>
+      <div class="grid-3" style="margin-top:6px;">
+        <div>
+          <label>Vehicle Type</label>
+          <select id="atVehicleType">
+            <option value="Auto Rickshaw">🛺 Auto Rickshaw</option>
+            <option value="Taxi / Car">🚕 Taxi / Car</option>
+            <option value="Van / Tempo">🚐 Van / Tempo</option>
+          </select>
+        </div>
+        <div><label>Vehicle Number *</label><input type="text" id="atVehicleNo" placeholder="KA-20-AB-1234"></div>
+        <div><label>Stand / Zone *</label><input type="text" id="atStandZone" placeholder="Hemmadi / Kundapura"></div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div><label>Photo URL (Optional)</label><input type="text" id="atPhotoUrl" placeholder="https://..."></div>
+        <div><label>Validity Days (from today)</label><input type="number" id="atDays" value="30" min="1"></div>
+      </div>
+
+      <!-- Badges & Service Toggles -->
+      <div style="margin-top:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px;">
+        <b style="font-size:0.8rem; color:var(--primary); display:block; margin-bottom:6px;">🏅 Badges & Service Features</b>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="atBadgeVerified"> <span style="font-size:0.78rem;">✅ Verified Driver</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="atBadgeVip"> <span style="font-size:0.78rem;">⭐ VIP / Top Pin</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="atBadgeNight"> <span style="font-size:0.78rem;">🌙 24x7 Night Service</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="atBadgeHospital"> <span style="font-size:0.78rem;">🏥 Hospital Emergency</span></label>
+          <label class="toggle-inline" style="margin:0; cursor:pointer;"><input type="checkbox" id="atBadgeAirport"> <span style="font-size:0.78rem;">✈️ Airport/Railway Drop</span></label>
+        </div>
+      </div>
+
+      <!-- Optional Fields -->
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>🗣️ Languages Known (comma-separated)</label>
+          <input type="text" id="atLanguages" placeholder="Kannada, Kundapura Kannada, Tulu, Hindi, English">
+        </div>
+        <div>
+          <label>🛡️ Insurance / FC Expiry Date</label>
+          <input type="date" id="atInsuranceExpiry">
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:6px;">
+        <div>
+          <label>🏖️ Scheduled Leave (From)</label>
+          <input type="date" id="atLeaveFrom">
+        </div>
+        <div>
+          <label>🏖️ Scheduled Leave (To)</label>
+          <input type="date" id="atLeaveTo">
+        </div>
+        <div>
+          <label>🎁 Referred By (Phone / Name)</label>
+          <input type="text" id="atReferredBy" placeholder="9876543210 / Name">
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-success" style="flex:1;" onclick="saveAutoTaxiDriverForm()">💾 Save Driver & Sync Cloud</button>
+        <button type="button" class="btn btn-sm" id="atCancelEditBtn" style="display:none; background:#64748b;" onclick="resetAutoTaxiForm()">✖ Cancel</button>
+      </div>
+    </div>
+
+    <!-- Registered Drivers List -->
+    <div class="card">
+      <div class="row-flex" style="margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <h3 style="font-size:1rem;">📋 Registered Auto / Taxi Drivers</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="atSearchInput" placeholder="Search name, phone, stand..." style="width:190px; padding:6px 10px;" oninput="renderAutoTaxiAdmin()">
+          <select id="atFilterStatus" style="width:140px; padding:6px;" onchange="renderAutoTaxiAdmin()">
+            <option value="all">All Drivers</option>
+            <option value="active">Active Only</option>
+            <option value="expiring">Expiring ≤ 3d</option>
+            <option value="expired">Expired / Off</option>
+            <option value="vip">VIP Top-Pin</option>
+          </select>
+        </div>
+      </div>
+      <div id="autoTaxiAdminListBox"></div>
+    </div>
+  </div>
+
 <script>
   const RTDB_BASE = "https://kundaone-6c532-default-rtdb.firebaseio.com/kundafresh_rtdb";
 
   const ORDERS_KEY = "kundaone_pro_orders_v1";
+  const COURIER_ORDERS_KEY = "kundaone_courier_orders_v1";
+  const COURIER_SETTINGS_KEY = "kundaone_courier_settings_v1";
   const CATALOG_KEY = "kundaone_pro_catalog_v2";
   const ITEMS_KEY = "kundaone_master_items_v1";
   const RIDERS_KEY = "kundaone_master_riders_v1";
   const COUPONS_KEY = "kundaone_master_coupons_v1";
+  const WISHES_KEY = "kundaone_master_wishes_v1";
   const ADS_KEY = "kundaone_media_ads_v1";
   const AD_INQ_KEY = "kundaone_ad_inquiries_v1";
   const JOIN_APPS_KEY = "kundaone_join_apps_v1";
   const JOIN_REQ_KEY = "kundaone_join_requests_v1";
   const ZONE_REQUESTS_KEY = "kundaone_zone_requests_v1";
+  const ZONE_DETAILS_KEY = "kundaone_master_zone_details_v1";
   const COD_BLOCKED_PHONES_KEY = "kundaone_cod_blocked_phones_v1";
 
   const USER_WD_KEYS = ["kundaone_user_withdraws_v1", "kundafresh_user_withdraws_v1", "kundaone_withdraw_requests_v1"];
@@ -641,6 +1033,26 @@
     "COMING SOON: Udupi - Manipal - Malpe"
   ];
 
+  const WISH_TEMPLATES = [
+    { icon: "🌅", title: "ಶುಭೋದಯ (Good Morning)", type: "Morning", target: "ALL", message: "ತಾಜಾ ಮೀನು, ತರಕಾರಿ ಮತ್ತು ಹಳ್ಳಿ ಕೊರಿಯರ್ ಸೇವೆಯೊಂದಿಗೆ ಶುಭ ದಿನವಾಗಲಿ!" },
+    { icon: "🪔", title: "ಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು", type: "Festival", target: "ALL", message: "ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಸುಖ, ಶಾಂತಿ ಮತ್ತು ಸಮೃದ್ಧಿ ತುಂಬಿರಲಿ — KundaOne Team." },
+    { icon: "🎂", title: "ಜನ್ಮದಿನದ ಶುಭಾಶಯಗಳು", type: "Birthday", target: "USERS", message: "ಹುಟ್ಟುಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು! ಸದಾ ಆರೋಗ್ಯ ಮತ್ತು ಸಂತೋಷ ನಿಮ್ಮದಾಗಲಿ." },
+    { icon: "🎁", title: "ವಿಶೇಷ ಕೊಡುಗೆ ಶುಭಾಶಯ", type: "Offer", target: "USERS", message: "ಇಂದಿನ ವಿಶೇಷ ಆಫರ್ ಮತ್ತು ಉಚಿತ ಸೇವೆಯ ಸದುಪಯೋಗ ಪಡೆದುಕೊಳ್ಳಿ!" }
+  ];
+
+  const DEFAULT_WISHES = [
+    {
+      id: "wish_welcome_1",
+      icon: "🎉",
+      title: "KundaOne ಕುಟುಂಬಕ್ಕೆ ಸ್ವಾಗತ",
+      type: "Festival",
+      target: "ALL",
+      message: "ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್ — ಎಲ್ಲಾ ಗ್ರಾಹಕರು, ಅಂಗಡಿ ಮಾಲೀಕರು ಮತ್ತು ರೈಡರ್‌ಗಳಿಗೆ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು!",
+      active: true,
+      createdAt: "2026-12-24"
+    }
+  ];
+
   const DEFAULT_CATS = [
     { key: "fish", icon: "🐟", label: "Fresh Fish", live: true },
     { key: "chicken", icon: "🍗", label: "Chicken", live: true },
@@ -653,7 +1065,8 @@
     { key: "plumbing", icon: "🚰", label: "Plumbing Work", live: true },
     { key: "climber", icon: "🌴", label: "Tree Climber", live: true },
     { key: "grass_cutting", icon: "🌿", label: "Grass Cutting", live: true },
-    { key: "bus", icon: "🚌", label: "Bus Info", live: true }
+    { key: "bus", icon: "🚌", label: "Bus Info", live: true },
+    { key: "auto_taxi", icon: "🚕", label: "Auto / Taxi", live: true }
   ];
 
   const CAT_TEMPLATES = [
@@ -670,9 +1083,9 @@
   ];
 
   const DEFAULT_SHOPS = [
-    { shopId: "JAYA09", name: "Jayalakshmi Fresh Fish", cat: "fish", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "1111" },
-    { shopId: "JAYAELEC01", name: "Jayalakshmi Electric", cat: "electric", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "2222" },
-    { shopId: "JAYAPLUMB01", name: "Jayalakshmi Plumbing", cat: "plumbing", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "3333" },
+    { shopId: "JAYA09", name: "Jayalakshmi Fresh Fish", cat: "fish", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "" },
+    { shopId: "JAYAELEC01", name: "Jayalakshmi Electric", cat: "electric", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "" },
+    { shopId: "JAYAPLUMB01", name: "Jayalakshmi Plumbing", cat: "plumbing", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "" },
     { shopId: "SHOP_CHICKEN_Z1", name: "Chicken - Zone 1", cat: "chicken", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", pin: "5294" },
     { shopId: "SHOP_FISH_Z2", name: "Fresh Fish - Zone 2", cat: "fish", zone: "Kundapura - Koteshwara - Tekkatte", pin: "8319" }
   ];
@@ -697,21 +1110,44 @@
   ];
 
   const DEFAULT_RIDERS = [
-    { id: "RIDER_1", code: "KO-R01", pin: "1111", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
-    { id: "RIDER_2", code: "KO-R02", pin: "2222", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
-    { id: "RIDER_3", code: "KO-R03", pin: "3333", zone: "Kundapura - Koteshwara - Tekkatte", verified: false, blocked: false, dutyStatus: "OFFLINE", dutyOnline: false, cashSettledOffset: 0 }
+    { id: "RIDER_1", code: "KO-R01", pin: "", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
+    { id: "RIDER_2", code: "KO-R02", pin: "", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
+    { id: "RIDER_3", code: "KO-R03", pin: "", zone: "Kundapura - Koteshwara - Tekkatte", verified: false, blocked: false, dutyStatus: "OFFLINE", dutyOnline: false, cashSettledOffset: 0 }
   ];
 
   const DEFAULT_CONFIG = {
     headerTagline: "Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.",
     profitMode: "fixed", fixedProfitPerItem: 25, commissionPct: 15,
-    deliveryCharge: 25, serviceVisitCharge: 50, freeDeliveryAbove: 499, packingCharge: 15, extraAddonCharge: 10, extraAddonLabel: "Ice Box & Hygienic Add-on",
+    deliveryCharge: 25,
+    baseDeliveryCharge: 20,
+    baseDistanceKm: 2,
+    extraPerKmCharge: 8,
+    platformFee: 5,
+    platformFeeEnabled: true,
+    serviceVisitCharge: 50,
+    freeDeliveryAbove: 499,
+    freeDeliveryEnabled: true,
+    packingCharge: 15,
+    extraAddonCharge: 10,
+    extraAddonLabel: "Ice Box & Hygienic Add-on",
     deliveryMode: "MORNING_SLOT",
     cutoffTime: "09:30",
     freshCatchStatus: "RATES_OPEN",
     rainMode: false,
     codMaxLimit: 500,
     maxCancelsAllowed: 2
+  };
+
+  const DEFAULT_COURIER_SETTINGS = {
+    baseFare: 30,
+    baseKm: 2,
+    perExtraKm: 7,
+    weightSlabs: { "0-2": 0, "2-5": 15, "5-10": 30 },
+    riderBase: 20,
+    riderPerKm: 5,
+    rainActive: false,
+    rainSurge: 15,
+    maxRadiusKm: 25
   };
 
   let lastAdminHash = "";
@@ -858,7 +1294,7 @@
     banner.style.display = "block";
   }
 
-  function checkAndTriggerAdminEventsAlert(orders, userWd, ownerWd, riderWd, adInq, joinApps) {
+  function checkAndTriggerAdminEventsAlert(orders, userWd, ownerWd, riderWd, adInq, joinApps, courierOrders) {
     const keys = [];
     const messages = [];
 
@@ -870,6 +1306,14 @@
       } else if (o.status === "Ready for Pickup") {
         keys.push(`ORD_READY_${o.id}`);
         messages.push(`ಆರ್ಡರ್ #${o.id} Ready for Pickup`);
+      }
+    });
+
+    (Array.isArray(courierOrders) ? courierOrders : []).forEach(c => {
+      if (!c || !c.id) return;
+      if (c.status === "Pending") {
+        keys.push(`COUR_PEND_${c.id}`);
+        messages.push(`ಹೊಸ Courier #${c.id}`);
       }
     });
 
@@ -1059,7 +1503,7 @@
         }
       });
     }
-    return Array.from(map.values()).sort((a, b) => (Number(b.ts || 0) - Number(a.ts || 0)));
+    return Array.from(map.values()).sort((a, b) => (Number(b.ts || b.createdTs || 0) - Number(a.ts || a.createdTs || 0)));
   }
 
   function normalizeCatsList(rawCats) {
@@ -1094,23 +1538,25 @@
     }
 
     const [
-      ordersRaw, catalogRaw, itemsRaw, ridersRaw, couponsRaw, adsRaw, adInqRaw,
+      ordersRaw, courierOrdersRaw, courierSettingsRaw, catalogRaw, itemsRaw, ridersRaw, couponsRaw, wishesRaw, adsRaw, adInqRaw,
       joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw,
-      zonesRaw, zoneRequestsRaw, catsRaw, config, rates, shopsRaw, riderLocs,
+      zonesRaw, zoneDetailsRaw, zoneRequestsRaw, catsRaw, config, rates, shopsRaw, riderLocs,
       userWdRaw, ownerWdRaw, riderWdRaw, refEarnRaw, codBlockedRaw
     ] = await Promise.all([
-      rtdbGet("orders"), rtdbGet("catalog"), rtdbGet("items"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
+      rtdbGet("orders"), rtdbGet("courier_orders"), rtdbGet("courier_settings"), rtdbGet("catalog"), rtdbGet("items"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("wishes"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
       rtdbGet("join_applications"), rtdbGet("join_requests"), rtdbGet("join_requests_by_id"),
       rtdbGet("joinApps"), rtdbGet("join_us"), rtdbGet("kundaone_join_apps_v1"),
-      rtdbGet("zones"), rtdbGet("zone_requests"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
-      rtdbGet("user_withdraws"), rtdbGet("owner_withdraws"), rtdbGet("rider_withdraws"), rtdbGet("refer_earnings"), rtdbGet("cod_blocked_phones")
+      rtdbGet("zones"), rtdbGet("zone_details"), rtdbGet("zone_requests"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
+      rtdbGet("withdraw_requests"), rtdbGet("withdraw_requests"), rtdbGet("withdraw_requests"), rtdbGet("refer_earnings"), rtdbGet("cod_blocked_phones")
     ]);
 
     const orders = ordersRaw !== null ? normalizeRtdbArray(ordersRaw) : null;
+    const courierOrders = courierOrdersRaw !== null ? normalizeRtdbArray(courierOrdersRaw) : null;
     const catalog = catalogRaw !== null ? normalizeRtdbArray(catalogRaw) : null;
     const items = itemsRaw !== null ? normalizeRtdbArray(itemsRaw) : null;
     const riders = ridersRaw !== null ? normalizeRtdbArray(ridersRaw) : null;
     const coupons = couponsRaw !== null ? normalizeRtdbArray(couponsRaw) : null;
+    const wishes = wishesRaw !== null ? normalizeRtdbArray(wishesRaw) : null;
     const ads = adsRaw !== null ? normalizeRtdbArray(adsRaw) : null;
     const adInq = adInqRaw !== null ? normalizeRtdbArray(adInqRaw) : null;
     const zones = zonesRaw !== null ? normalizeRtdbArray(zonesRaw) : null;
@@ -1125,6 +1571,10 @@
       localStorage.setItem(COD_BLOCKED_PHONES_KEY, JSON.stringify(codBlockedRaw));
     }
 
+    if (zoneDetailsRaw && typeof zoneDetailsRaw === "object") {
+      localStorage.setItem(ZONE_DETAILS_KEY, JSON.stringify(zoneDetailsRaw));
+    }
+
     const cloudJoinSources = [joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw].filter(x => x !== null);
     let localJoin = [];
     try { localJoin = JSON.parse(localStorage.getItem(JOIN_APPS_KEY) || localStorage.getItem(JOIN_REQ_KEY) || "[]"); } catch (e) {}
@@ -1137,6 +1587,13 @@
     }
 
     if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    if (Array.isArray(courierOrders)) {
+      const mergedCourier = mergeById(courierOrders, getCourierOrders(), "id");
+      localStorage.setItem(COURIER_ORDERS_KEY, JSON.stringify(mergedCourier));
+    }
+    if (courierSettingsRaw && typeof courierSettingsRaw === "object") {
+      localStorage.setItem(COURIER_SETTINGS_KEY, JSON.stringify({ ...DEFAULT_COURIER_SETTINGS, ...courierSettingsRaw }));
+    }
 
     const combinedItems = [];
     if (Array.isArray(catalog)) catalog.forEach(x => combinedItems.push(normalizeCatalogItem(x)));
@@ -1155,6 +1612,7 @@
 
     if (Array.isArray(riders) && riders.length) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
     if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
+    if (Array.isArray(wishes) && wishes.length) localStorage.setItem(WISHES_KEY, JSON.stringify(wishes));
     if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
     if (Array.isArray(adInq)) localStorage.setItem(AD_INQ_KEY, JSON.stringify(adInq));
     if (Array.isArray(mergedJoinApps)) {
@@ -1188,16 +1646,18 @@
       getOwnerWithdraws(),
       getRiderWithdraws(),
       getAdInquiries(),
-      getJoinApps()
+      getJoinApps(),
+      getCourierOrders()
     );
 
     const statusEl = document.getElementById("adminSyncStatus");
     if (statusEl) statusEl.textContent = `🟢 Live Cloud Synced • ${new Date().toLocaleTimeString()}`;
 
-    const snap = JSON.stringify({ orders, combinedItems, riders, coupons, ads, adInq, mergedJoinApps, zones, zoneRequests, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, codBlockedRaw, selectedDateISO });
+    const snap = JSON.stringify({ orders, courierOrders, courierSettingsRaw, combinedItems, riders, coupons, wishes, ads, adInq, mergedJoinApps, zones, zoneDetailsRaw, zoneRequests, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, codBlockedRaw, selectedDateISO });
     if (forceRender || snap !== lastAdminHash) {
       lastAdminHash = snap;
       loadFinanceInputs();
+      loadCourierSettingsInputs();
       renderAll();
     }
   }
@@ -1211,27 +1671,353 @@
     const itemsList = getItems();
     await Promise.all([
       rtdbPut("orders", getOrders()),
+      rtdbPut("courier_orders", getCourierOrders()),
+      rtdbPut("courier_settings", getCourierSettings()),
       rtdbPut("items", itemsList),
       rtdbPut("catalog", itemsList),
       rtdbPut("riders", getRiders()),
       rtdbPut("coupons", getCoupons()),
+      rtdbPut("wishes", getWishes()),
       rtdbPut("ads", getMediaAds()),
       rtdbPut("ad_inquiries", getAdInquiries()),
       rtdbPut("join_applications", jApps),
       rtdbPut("join_requests", jApps),
       rtdbPut("zones", getZones()),
+      rtdbPut("zone_details", getZoneDetailsMap()),
       rtdbPut("zone_requests", getZoneRequests()),
       rtdbPut("cats", getCats()),
       rtdbPut("shops", getShops()),
       rtdbPut("config", getConfig()),
       rtdbPut("rates", getRates()),
       rtdbPut("cod_blocked_phones", getCodBlockedMap()),
-      rtdbPut("user_withdraws", getUserWithdraws()),
-      rtdbPut("owner_withdraws", getOwnerWithdraws()),
-      rtdbPut("rider_withdraws", getRiderWithdraws()),
+      rtdbPut("withdraw_requests", getUserWithdraws()),
+      rtdbPut("withdraw_requests", getOwnerWithdraws()),
+      rtdbPut("withdraw_requests", getRiderWithdraws()),
       rtdbPut("refer_earnings", getReferEarnings())
     ]);
-    toast("☁️ ಎಲ್ಲಾ Master Data Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
+    toast("☁️ ಎಲ್ಲಾ Master Data, Zones, Charges, Wishes & Courier Settings Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
+  }
+
+  // --- WISHES MANAGER ---
+  function getWishes() {
+    const raw = localStorage.getItem(WISHES_KEY);
+    if (!raw) { localStorage.setItem(WISHES_KEY, JSON.stringify(DEFAULT_WISHES)); return [...DEFAULT_WISHES]; }
+    try { const a = normalizeRtdbArray(JSON.parse(raw)); return a.length ? a : [...DEFAULT_WISHES]; } catch (e) { return [...DEFAULT_WISHES]; }
+  }
+  function saveWishes(a) {
+    localStorage.setItem(WISHES_KEY, JSON.stringify(a));
+    rtdbPut("wishes", a);
+  }
+  function addWish() {
+    const title = (document.getElementById("wishTitleInput").value || "").trim();
+    const message = (document.getElementById("wishMessageInput").value || "").trim();
+    const type = document.getElementById("wishTypeSelect").value || "Festival";
+    const target = document.getElementById("wishTargetSelect").value || "ALL";
+    const icon = (document.getElementById("wishIconInput").value || "🎉").trim() || "🎉";
+    if (!title || !message) { toast("Wish Title ಮತ್ತು Message ನಮೂದಿಸಿ."); return; }
+    const list = getWishes();
+    list.unshift({
+      id: "wish_" + Date.now(),
+      icon,
+      title,
+      type,
+      target,
+      message,
+      active: true,
+      createdAt: toISODateLocal(new Date())
+    });
+    saveWishes(list);
+    document.getElementById("wishTitleInput").value = "";
+    document.getElementById("wishMessageInput").value = "";
+    renderWishes();
+    toast(`🎉 Wish '${title}' ಪ್ರಕಟಿಸಲಾಗಿದೆ!`);
+  }
+  function quickAddWishTemplate(idx) {
+    const tpl = WISH_TEMPLATES[idx];
+    if (!tpl) return;
+    const list = getWishes();
+    list.unshift({
+      id: "wish_" + Date.now(),
+      icon: tpl.icon,
+      title: tpl.title,
+      type: tpl.type,
+      target: tpl.target,
+      message: tpl.message,
+      active: true,
+      createdAt: toISODateLocal(new Date())
+    });
+    saveWishes(list);
+    renderWishes();
+    toast(`🎉 '${tpl.title}' ಸೇರಿಸಲಾಗಿದೆ!`);
+  }
+  function toggleWishActive(id) {
+    const list = getWishes();
+    const w = list.find(x => x && String(x.id) === String(id));
+    if (!w) return;
+    w.active = w.active === false ? true : false;
+    saveWishes(list);
+    renderWishes();
+  }
+  function deleteWish(id) {
+    saveWishes(getWishes().filter(x => x && String(x.id) !== String(id)));
+    renderWishes();
+    toast("Wish ಅಳಿಸಲಾಗಿದೆ.");
+  }
+  function renderWishes() {
+    const wishes = getWishes().filter(Boolean);
+    const activeCount = wishes.filter(w => w.active !== false).length;
+    const badge = document.getElementById("wishesCountBadge");
+    if (badge) badge.textContent = String(activeCount);
+    const label = document.getElementById("wishesActiveLabel");
+    if (label) label.textContent = `${activeCount} Active`;
+
+    const tplBox = document.getElementById("wishTemplatesBox");
+    if (tplBox) {
+      tplBox.innerHTML = WISH_TEMPLATES.map((t, idx) =>
+        `<button type="button" class="tpl-chip" onclick="quickAddWishTemplate(${idx})">+ ${esc(t.icon)} ${esc(t.title)}</button>`
+      ).join("");
+    }
+
+    const box = document.getElementById("wishesListBox");
+    if (!box) return;
+    if (!wishes.length) {
+      box.innerHTML = "<p style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Wishes ಸೇವ್ ಆಗಿಲ್ಲ.</p>";
+      return;
+    }
+    box.innerHTML = wishes.map(w => `
+      <div class="list-row row-flex">
+        <div>
+          <b>${esc(w.icon || "🎉")} ${esc(w.title)}</b>
+          <span class="pill delivery" style="margin-left:4px;">${esc(w.type || "Festival")}</span>
+          <span class="pill soon" style="margin-left:4px;">${esc(w.target || "ALL")}</span>
+          <span class="pill ${w.active !== false ? "live" : "offline"}" style="margin-left:4px;">${w.active !== false ? "LIVE" : "OFF"}</span><br>
+          <small style="color:var(--text); display:block; margin-top:4px;">${esc(w.message)}</small>
+          <small style="color:var(--muted);">${esc(w.createdAt || "")}</small>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm btn-blue" onclick="toggleWishActive('${esc(w.id)}')">Toggle</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteWish('${esc(w.id)}')">🗑️</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // --- COURIER SETTINGS & ORDERS ---
+  function getCourierSettings() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(COURIER_SETTINGS_KEY) || "{}");
+      return {
+        ...DEFAULT_COURIER_SETTINGS,
+        ...raw,
+        weightSlabs: { ...DEFAULT_COURIER_SETTINGS.weightSlabs, ...(raw.weightSlabs || {}) }
+      };
+    } catch (e) { return { ...DEFAULT_COURIER_SETTINGS }; }
+  }
+
+  function loadCourierSettingsInputs() {
+    if (isUserTyping()) return;
+    const s = getCourierSettings();
+    const map = [
+      ["cRateBaseFare", safeNum(s.baseFare, 30)],
+      ["cRateBaseKm", safeNum(s.baseKm, 2)],
+      ["cRatePerKm", safeNum(s.perExtraKm, 7)],
+      ["cRateW02", safeNum(s.weightSlabs?.["0-2"], 0)],
+      ["cRateW25", safeNum(s.weightSlabs?.["2-5"], 15)],
+      ["cRateW510", safeNum(s.weightSlabs?.["5-10"], 30)],
+      ["cRateRiderBase", safeNum(s.riderBase, 20)],
+      ["cRateRiderPerKm", safeNum(s.riderPerKm, 5)],
+      ["cRateRainSurge", safeNum(s.rainSurge, 15)]
+    ];
+    map.forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+    updateCourierRainUI(Boolean(s.rainActive));
+  }
+
+  function updateCourierRainUI(isOn) {
+    const pill = document.getElementById("courierRainPill");
+    const btn = document.getElementById("courierRainToggleBtn");
+    if (pill) {
+      pill.className = `pill ${isOn ? "soon" : "offline"}`;
+      pill.textContent = isOn ? "Rain Mode: ON (+₹15)" : "Rain Mode: OFF";
+    }
+    if (btn) {
+      btn.className = `btn btn-sm ${isOn ? "btn-danger" : "btn-blue"}`;
+      btn.textContent = isOn ? "🌧️ Turn Rain Mode OFF" : "🌧️ Turn Rain Mode ON (+₹15)";
+    }
+  }
+
+  async function saveCourierSettings() {
+    const prev = getCourierSettings();
+    const next = {
+      ...prev,
+      baseFare: Math.max(0, safeNum(document.getElementById("cRateBaseFare").value, 30)),
+      baseKm: Math.max(0, safeNum(document.getElementById("cRateBaseKm").value, 2)),
+      perExtraKm: Math.max(0, safeNum(document.getElementById("cRatePerKm").value, 7)),
+      weightSlabs: {
+        "0-2": Math.max(0, safeNum(document.getElementById("cRateW02").value, 0)),
+        "2-5": Math.max(0, safeNum(document.getElementById("cRateW25").value, 15)),
+        "5-10": Math.max(0, safeNum(document.getElementById("cRateW510").value, 30))
+      },
+      riderBase: Math.max(0, safeNum(document.getElementById("cRateRiderBase").value, 20)),
+      riderPerKm: Math.max(0, safeNum(document.getElementById("cRateRiderPerKm").value, 5)),
+      rainSurge: Math.max(0, safeNum(document.getElementById("cRateRainSurge").value, 15)),
+      maxRadiusKm: safeNum(prev.maxRadiusKm, 25),
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(COURIER_SETTINGS_KEY, JSON.stringify(next));
+    await rtdbPut("courier_settings", next);
+    toast("💾 Courier rates & slabs synced to Firebase!");
+  }
+
+  async function toggleCourierRainModeOneClick() {
+    const s = getCourierSettings();
+    const nextRain = !Boolean(s.rainActive);
+    const updated = {
+      ...s,
+      rainActive: nextRain,
+      rainSurgeActive: nextRain,
+      rainSurge: Math.max(0, safeNum(document.getElementById("cRateRainSurge")?.value ?? s.rainSurge, 15)),
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(COURIER_SETTINGS_KEY, JSON.stringify(updated));
+    await rtdbPut("courier_settings", updated);
+    updateCourierRainUI(nextRain);
+    toast(nextRain ? "🌧️ Courier Rain Mode ON (+₹15) synced!" : "☀️ Courier Rain Mode OFF synced!");
+  }
+
+  function getCourierOrders() {
+    try { return normalizeRtdbArray(JSON.parse(localStorage.getItem(COURIER_ORDERS_KEY) || "[]")); } catch (e) { return []; }
+  }
+
+  async function saveCourierOrders(list) {
+    const merged = mergeById(normalizeRtdbArray(await rtdbGet("courier_orders")), list, "id");
+    localStorage.setItem(COURIER_ORDERS_KEY, JSON.stringify(merged));
+    await rtdbPut("courier_orders", merged);
+  }
+
+  async function assignCourierRider(orderId, riderId) {
+    const list = getCourierOrders();
+    const o = list.find(x => x && String(x.id) === String(orderId));
+    if (!o) return;
+    const riders = getRiders();
+    const riderObj = riders.find(r => r && r.id === riderId) || null;
+    o.deliveryBoyId = riderId || "";
+    o.assignedRider = riderObj ? { id: riderObj.id, code: riderObj.code, name: riderObj.code } : null;
+    if (riderId && o.status === "Pending") o.status = "Assigned";
+    await saveCourierOrders(list);
+    renderCourierOrders();
+    toast(riderId ? `Courier #${orderId} → ${riderObj?.code || riderId} assigned!` : `Courier #${orderId} unassigned.`);
+  }
+
+  async function updateCourierOrderStatus(orderId, nextStatus) {
+    const list = getCourierOrders();
+    const o = list.find(x => x && String(x.id) === String(orderId));
+    if (!o) return;
+    o.status = nextStatus;
+    if (nextStatus === "Delivered") {
+      o.otpVerified = true;
+      o.deliveredAt = new Date().toISOString();
+    }
+    await saveCourierOrders(list);
+    renderCourierOrders();
+    toast(`Courier #${orderId} → ${nextStatus}`);
+  }
+
+  function renderCourierOrders() {
+    const all = getCourierOrders().filter(Boolean).sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+    const badge = document.getElementById("courierCountBadge");
+    if (badge) badge.textContent = String(all.length);
+
+    const q = (document.getElementById("courierSearch")?.value || "").toLowerCase().trim();
+    const list = all.filter(o => {
+      if (!q) return true;
+      return String(o.id || "").toLowerCase().includes(q) ||
+        String(o.sender?.name || "").toLowerCase().includes(q) ||
+        String(o.receiver?.name || "").toLowerCase().includes(q) ||
+        String(o.deliveryOtp || "").toLowerCase().includes(q) ||
+        String(o.pickupAddress || "").toLowerCase().includes(q) ||
+        String(o.dropAddress || "").toLowerCase().includes(q);
+    });
+
+    const box = document.getElementById("courierOrdersListBox");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ Halli Courier orders ಬಂದಿಲ್ಲ.</p>";
+      return;
+    }
+
+    const s = getCourierSettings();
+    const riders = getRiders().filter(r => r && r.verified && !r.blocked);
+
+    box.innerHTML = list.map(o => {
+      const km = Math.max(0, safeNum(o.roadDistanceKm ?? o.distanceKm, 0));
+      const weightSlab = o.parcelWeight || "0-2";
+      const addonsArr = [];
+      if (o.addons?.roundTrip) addonsArr.push("Round Trip");
+      if (o.addons?.deliverySpeed === "express") addonsArr.push("Express");
+      if (o.addons?.fragile || /fragile/i.test(String(o.parcelNotes || ""))) addonsArr.push("Fragile");
+      const addonsLabel = addonsArr.length ? addonsArr.join(", ") : "Standard";
+
+      const codPayerLabel = o.paymentMode === "RAZORPAY"
+        ? `Online (${o.paymentStatus || "Paid"})`
+        : (o.codPayer === "PAY_AT_DROP_RECEIVER" ? "Pay at Drop (Receiver)" : "Pay at Pickup (Sender)");
+
+      const totalAmt = safeNum(o.totalAmount ?? o.pricing?.totalPayable, 0);
+      const payBadgeText = o.paymentMode === "RAZORPAY" ? `Paid ₹${totalAmt}` : `Due ₹${totalAmt} (COD)`;
+      const riderEarning = Math.round(safeNum(s.riderBase, 20) + km * safeNum(s.riderPerKm, 5));
+      const otpCode = o.deliveryOtp || "—";
+      const assignedId = o.deliveryBoyId || o.assignedRider?.id || "";
+
+      const riderOptions = `<option value="">-- Unassigned --</option>` + riders.map(r => {
+        const onDuty = r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false;
+        return `<option value="${esc(r.id)}" ${assignedId === r.id ? "selected" : ""}>${esc(r.code)} (${onDuty ? "ON DUTY" : "OFFLINE"})</option>`;
+      }).join("");
+
+      const statusOptions = ["Pending", "Assigned", "Picked Up", "In Transit", "Delivered", "Cancelled"]
+        .map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("");
+
+      return `
+        <div class="list-row">
+          <div class="row-flex">
+            <div>
+              <b>🚚 ${esc(o.id)}</b> • <span>${esc(o.sender?.name || "Sender")} (${esc(o.sender?.phone || "")})</span> → <span>${esc(o.receiver?.name || "Receiver")} (${esc(o.receiver?.phone || "")})</span>
+            </div>
+            <div>
+              <span class="pill soon" style="margin-right:4px;">🔐 OTP: ${esc(otpCode)}</span>
+              <span class="pill ${o.status === "Delivered" ? "done" : "delivery"}">${esc(o.status || "Pending")}</span>
+            </div>
+          </div>
+
+          <small style="color:var(--muted); display:block; margin-top:4px;">
+            📍 Pickup: <b>${esc(o.pickupAddress || "—")}</b> → Drop: <b>${esc(o.dropAddress || "—")}</b>
+          </small>
+
+          <div class="courier-meta-grid">
+            <div class="courier-meta-item"><small>Total KM</small><b>${km} km</b></div>
+            <div class="courier-meta-item"><small>Weight Slab</small><b>${esc(weightSlab)} kg</b></div>
+            <div class="courier-meta-item"><small>Add-ons</small><b>${esc(addonsLabel)}</b></div>
+            <div class="courier-meta-item"><small>COD Payer</small><b>${esc(codPayerLabel)}</b></div>
+            <div class="courier-meta-item"><small>Customer Paid / Due</small><b style="color:var(--success);">${esc(payBadgeText)}</b></div>
+            <div class="courier-meta-item"><small>Rider Earning</small><b style="color:var(--accent);">₹${riderEarning}</b></div>
+            <div class="courier-meta-item"><small>Parcel Type</small><b>${esc(o.parcelType || "Parcel")}</b></div>
+            <div class="courier-meta-item"><small>Receiver OTP</small><b>${esc(otpCode)}</b></div>
+          </div>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Assign Rider</label>
+              <select onchange="assignCourierRider('${esc(o.id)}', this.value)">${riderOptions}</select>
+            </div>
+            <div>
+              <label>Courier Status</label>
+              <select onchange="updateCourierOrderStatus('${esc(o.id)}', this.value)">${statusOptions}</select>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function getCodBlockedMap() {
@@ -1444,6 +2230,20 @@
   }
   function saveZones(a) { localStorage.setItem(ZONES_KEY, JSON.stringify(a)); rtdbPut("zones", a); }
 
+  function getZoneDetailsMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ZONE_DETAILS_KEY) || "{}");
+      return (raw && typeof raw === "object") ? raw : {};
+    } catch (e) { return {}; }
+  }
+  function saveZoneDetailsMap(map) {
+    localStorage.setItem(ZONE_DETAILS_KEY, JSON.stringify(map));
+    rtdbPut("zone_details", map);
+  }
+  function parseVillagesList(rawStr) {
+    return String(rawStr || "").split(",").map(s => s.trim()).filter(Boolean);
+  }
+
   function getCats() {
     const raw = localStorage.getItem(CATS_KEY);
     if (!raw) {
@@ -1525,13 +2325,13 @@
   }
 
   function getUserWithdraws() { return readMergedFromKeys(USER_WD_KEYS); }
-  function saveUserWithdraws(a) { writeToAllKeys(USER_WD_KEYS, a); rtdbPut("user_withdraws", a); }
+  function saveUserWithdraws(a) { writeToAllKeys(USER_WD_KEYS, a); rtdbPut("withdraw_requests", a); }
 
   function getOwnerWithdraws() { return readMergedFromKeys(OWNER_WD_KEYS); }
-  function saveOwnerWithdraws(a) { writeToAllKeys(OWNER_WD_KEYS, a); rtdbPut("owner_withdraws", a); }
+  function saveOwnerWithdraws(a) { writeToAllKeys(OWNER_WD_KEYS, a); rtdbPut("withdraw_requests", a); }
 
   function getRiderWithdraws() { return readMergedFromKeys(RIDER_WD_KEYS); }
-  function saveRiderWithdraws(a) { writeToAllKeys(RIDER_WD_KEYS, a); rtdbPut("rider_withdraws", a); }
+  function saveRiderWithdraws(a) { writeToAllKeys(RIDER_WD_KEYS, a); rtdbPut("withdraw_requests", a); }
 
   function addManualWithdrawInAdmin() {
     const role = document.getElementById("adminWdRole").value;
@@ -1674,14 +2474,24 @@
   }
 
   function saveFinanceAndRates() {
+    const platformFeeEnabled = Boolean(document.getElementById("cfgPlatformFeeEnabled").checked);
+    const platformFeeRaw = Math.max(0, safeNum(document.getElementById("cfgPlatformFee").value, 5));
+    const freeDeliveryEnabled = Boolean(document.getElementById("cfgFreeDeliveryEnabled").checked);
+
     const cfg = {
       headerTagline: (document.getElementById("cfgHeaderTagline").value || DEFAULT_CONFIG.headerTagline).trim(),
       profitMode: document.getElementById("cfgProfitMode").value === "percent" ? "percent" : "fixed",
       fixedProfitPerItem: Math.max(0, safeNum(document.getElementById("cfgFixedProfit").value, 25)),
       commissionPct: Math.max(0, safeNum(document.getElementById("cfgCommission").value, 15)),
       deliveryCharge: Math.max(0, safeNum(document.getElementById("cfgDelivery").value, 25)),
+      baseDeliveryCharge: Math.max(0, safeNum(document.getElementById("cfgBaseDeliveryCharge").value, 20)),
+      baseDistanceKm: Math.max(0, safeNum(document.getElementById("cfgBaseDistanceKm").value, 2)),
+      extraPerKmCharge: Math.max(0, safeNum(document.getElementById("cfgExtraPerKmCharge").value, 8)),
+      platformFee: platformFeeEnabled ? platformFeeRaw : 0,
+      platformFeeEnabled,
       serviceVisitCharge: Math.max(0, safeNum(document.getElementById("cfgServiceVisit").value, 50)),
       freeDeliveryAbove: Math.max(0, safeNum(document.getElementById("cfgFreeAbove").value, 499)),
+      freeDeliveryEnabled,
       packingCharge: Math.max(0, safeNum(document.getElementById("cfgPacking").value, 15)),
       extraAddonCharge: Math.max(0, safeNum(document.getElementById("cfgExtra").value, 10)),
       extraAddonLabel: (document.getElementById("cfgExtraLabel").value || "Ice Box & Hygienic Add-on").trim(),
@@ -1690,7 +2500,8 @@
       freshCatchStatus: document.getElementById("adminFreshCatchStatus").value === "UPDATING_MORNING_RATES" ? "UPDATING_MORNING_RATES" : "RATES_OPEN",
       rainMode: document.getElementById("adminRainMode").value === "true",
       codMaxLimit: Math.max(0, safeNum(document.getElementById("cfgCodMaxLimit").value, 500)),
-      maxCancelsAllowed: Math.max(1, safeNum(document.getElementById("cfgMaxCancelsAllowed").value, 2))
+      maxCancelsAllowed: Math.max(1, safeNum(document.getElementById("cfgMaxCancelsAllowed").value, 2)),
+      updatedAt: new Date().toISOString()
     };
     const rates = {
       base: Math.max(0, safeNum(document.getElementById("rateBase").value, 20)),
@@ -1702,7 +2513,7 @@
     rtdbPut("rates", rates);
     loadFinanceInputs();
     renderAll();
-    toast("COD Limit, Anti-Cancel, Cutoff & Rider Rates ಸೇವ್ ಆಗಿದೆ!");
+    toast("☁️ Dynamic Delivery Fees, Platform Fee, COD Limit & Rider Rates Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
   }
 
   function addCoupon() {
@@ -1786,7 +2597,7 @@
       w.updatedAt = new Date().toLocaleString();
       targetItem = { ...w, roleLabel: "👤 User", who: w.userName || "User" };
       saveUserWithdraws(list);
-      await rtdbPut("kundaone_withdraw_requests_v1", list);
+      await rtdbPut("withdraw_requests", list);
     } else if (kind === "OWNER") {
       const list = getOwnerWithdraws();
       const w = list.find(x => x && String(x.id) === String(id));
@@ -1821,18 +2632,122 @@
     }
   }
 
-  function addZone() {
-    const z = (document.getElementById("newZoneInput").value || "").trim();
-    if (!z) return;
-    const zones = getZones();
-    if (!zones.includes(z)) zones.push(z);
-    saveZones(zones);
+  function resetZoneForm() {
+    document.getElementById("editZoneIndex").value = "";
     document.getElementById("newZoneInput").value = "";
-    renderZones();
+    document.getElementById("newZoneVillagesInput").value = "";
+    document.getElementById("newZoneCitySelect").value = "Kundapura";
+    document.getElementById("newZoneStatusSelect").value = "LIVE";
+    const btn = document.getElementById("saveZoneBtn");
+    if (btn) btn.textContent = "+ Add Zone";
   }
+
+  function addZone() {
+    let rawName = (document.getElementById("newZoneInput").value || "").trim();
+    const city = document.getElementById("newZoneCitySelect").value || "Kundapura";
+    const status = document.getElementById("newZoneStatusSelect").value || "LIVE";
+    const villagesRaw = (document.getElementById("newZoneVillagesInput").value || "").trim();
+    const villages = parseVillagesList(villagesRaw);
+    const editIdxStr = (document.getElementById("editZoneIndex").value || "").trim();
+
+    if (!rawName) { toast("Zone Name ನಮೂದಿಸಿ."); return; }
+
+    const hasSoonPrefix = /^COMING\s+SOON\s*:\s*/i.test(rawName);
+    if (status === "COMING_SOON" && !hasSoonPrefix) {
+      rawName = "COMING SOON: " + rawName;
+    } else if (status === "LIVE" && hasSoonPrefix) {
+      rawName = rawName.replace(/^COMING\s+SOON\s*:\s*/i, "").trim();
+    }
+
+    const zones = getZones();
+    const detailsMap = getZoneDetailsMap();
+
+    if (editIdxStr !== "") {
+      const idx = Number(editIdxStr);
+      const oldName = zones[idx];
+      if (oldName && oldName !== rawName && detailsMap[oldName]) {
+        delete detailsMap[oldName];
+      }
+      zones[idx] = rawName;
+    } else {
+      if (!zones.includes(rawName)) zones.push(rawName);
+    }
+
+    detailsMap[rawName] = {
+      name: rawName,
+      city,
+      status,
+      villages,
+      villagesText: villages.join(", "),
+      updatedAt: new Date().toISOString()
+    };
+
+    saveZones(zones);
+    saveZoneDetailsMap(detailsMap);
+    resetZoneForm();
+    renderZones();
+    toast(`☁️ Zone '${rawName}' (${city}) Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!`);
+  }
+
+  function editZone(idx) {
+    const zones = getZones();
+    const z = zones[idx];
+    if (!z) return;
+    const detailsMap = getZoneDetailsMap();
+    const d = detailsMap[z] || {};
+    const isSoon = String(z).toUpperCase().includes("COMING SOON");
+
+    document.getElementById("editZoneIndex").value = String(idx);
+    document.getElementById("newZoneInput").value = z;
+    document.getElementById("newZoneCitySelect").value = d.city || "Kundapura";
+    document.getElementById("newZoneStatusSelect").value = isSoon ? "COMING_SOON" : "LIVE";
+    document.getElementById("newZoneVillagesInput").value = Array.isArray(d.villages) ? d.villages.join(", ") : (d.villagesText || "");
+    const btn = document.getElementById("saveZoneBtn");
+    if (btn) btn.textContent = "💾 Update Zone";
+    document.getElementById("newZoneInput").focus();
+  }
+
+  function toggleZoneLiveStatus(idx) {
+    const zones = getZones();
+    const oldName = zones[idx];
+    if (!oldName) return;
+    const detailsMap = getZoneDetailsMap();
+    const prevDetail = detailsMap[oldName] || {};
+    const isSoon = String(oldName).toUpperCase().includes("COMING SOON");
+    const newName = isSoon
+      ? oldName.replace(/^COMING\s+SOON\s*:\s*/i, "").trim()
+      : "COMING SOON: " + oldName;
+
+    zones[idx] = newName;
+    if (oldName !== newName) delete detailsMap[oldName];
+    detailsMap[newName] = {
+      ...prevDetail,
+      name: newName,
+      status: isSoon ? "LIVE" : "COMING_SOON",
+      updatedAt: new Date().toISOString()
+    };
+    saveZones(zones);
+    saveZoneDetailsMap(detailsMap);
+    renderZones();
+    toast(`Zone '${newName}' → ${isSoon ? "LIVE" : "COMING SOON"}`);
+  }
+
   function quickAddZone(z) {
     const zones = getZones();
     if (!zones.includes(z)) zones.push(z);
+    const detailsMap = getZoneDetailsMap();
+    if (!detailsMap[z]) {
+      const isSoon = String(z).toUpperCase().includes("COMING SOON");
+      detailsMap[z] = {
+        name: z,
+        city: /byndoor/i.test(z) ? "Byndoor" : (/udupi/i.test(z) ? "Udupi" : "Kundapura"),
+        status: isSoon ? "COMING_SOON" : "LIVE",
+        villages: [],
+        villagesText: "",
+        updatedAt: new Date().toISOString()
+      };
+      saveZoneDetailsMap(detailsMap);
+    }
     saveZones(zones);
     renderZones();
     toast(`Zone '${z}' ಸೇರಿಸಲಾಗಿದೆ!`);
@@ -1840,7 +2755,12 @@
   function deleteZone(idx) {
     const zones = getZones();
     if (zones.length <= 1) { toast("ಕನಿಷ್ಠ 1 Zone ಇರಬೇಕು."); return; }
-    zones.splice(idx, 1);
+    const removed = zones.splice(idx, 1)[0];
+    const detailsMap = getZoneDetailsMap();
+    if (removed && detailsMap[removed]) {
+      delete detailsMap[removed];
+      saveZoneDetailsMap(detailsMap);
+    }
     saveZones(zones);
     renderZones();
   }
@@ -1857,6 +2777,7 @@
     document.getElementById("newCatIcon").value = "";
     document.getElementById("newCatLabel").value = "";
     renderCats();
+    renderAutoTaxiAdmin();
   }
   function quickAddCategory(key, icon, label, live) {
     const cats = getCats();
@@ -2489,15 +3410,28 @@
 
   function renderZones() {
     const zones = getZones();
+    const detailsMap = getZoneDetailsMap();
     document.getElementById("zonesListBox").innerHTML = zones.map((z, idx) => {
       const isSoon = String(z).toUpperCase().includes("COMING SOON");
+      const d = detailsMap[z] || {};
+      const cityLabel = d.city ? d.city : "Kundapura";
+      const villagesArr = Array.isArray(d.villages) ? d.villages : parseVillagesList(d.villagesText);
+      const villagesHtml = villagesArr.length
+        ? `<div style="margin-top:4px;">${villagesArr.map(v => `<span class="village-tag">🏘️ ${esc(v)}</span>`).join("")}</div>`
+        : `<small style="color:var(--muted); display:block; margin-top:2px;">Villages / Areas: Click Edit to add comma-separated villages</small>`;
       return `
         <div class="list-row row-flex">
-          <div>
+          <div style="flex:1; min-width:220px;">
             <b>📍 ${esc(z)}</b>
+            <span class="pill delivery" style="margin-left:5px;">🏛️ ${esc(cityLabel)}</span>
             <span class="pill ${isSoon ? "soon" : "live"}" style="margin-left:5px;">${isSoon ? "COMING SOON" : "LIVE"}</span>
+            ${villagesHtml}
           </div>
-          <button type="button" class="btn btn-sm btn-danger" onclick="deleteZone(${idx})">🗑️</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="editZone(${idx})">✏️ Edit</button>
+            <button type="button" class="btn btn-sm btn-blue" onclick="toggleZoneLiveStatus(${idx})">${isSoon ? "Set LIVE" : "Coming Soon"}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteZone(${idx})">🗑️</button>
+          </div>
         </div>
       `;
     }).join("");
@@ -2577,8 +3511,14 @@
     document.getElementById("cfgFixedProfit").value = safeNum(cfg.fixedProfitPerItem, 25);
     document.getElementById("cfgCommission").value = safeNum(cfg.commissionPct, 15);
     document.getElementById("cfgDelivery").value = safeNum(cfg.deliveryCharge, 25);
+    document.getElementById("cfgBaseDeliveryCharge").value = safeNum(cfg.baseDeliveryCharge, 20);
+    document.getElementById("cfgBaseDistanceKm").value = safeNum(cfg.baseDistanceKm, 2);
+    document.getElementById("cfgExtraPerKmCharge").value = safeNum(cfg.extraPerKmCharge, 8);
+    document.getElementById("cfgPlatformFee").value = safeNum(cfg.platformFee, 5);
+    document.getElementById("cfgPlatformFeeEnabled").checked = cfg.platformFeeEnabled !== false;
     document.getElementById("cfgServiceVisit").value = safeNum(cfg.serviceVisitCharge, 50);
     document.getElementById("cfgFreeAbove").value = safeNum(cfg.freeDeliveryAbove, 499);
+    document.getElementById("cfgFreeDeliveryEnabled").checked = cfg.freeDeliveryEnabled !== false;
     document.getElementById("cfgPacking").value = safeNum(cfg.packingCharge, 15);
     document.getElementById("cfgExtra").value = safeNum(cfg.extraAddonCharge, 10);
     document.getElementById("cfgExtraLabel").value = cfg.extraAddonLabel || "Ice Box & Hygienic Add-on";
@@ -2612,6 +3552,7 @@
     renderStats();
     renderDayWiseTable();
     renderOrders();
+    renderCourierOrders();
     renderItems();
     renderAllWithdraws();
     renderAdminReferrals();
@@ -2619,6 +3560,7 @@
     renderRiders();
     renderJoinApps();
     renderCoupons();
+    renderWishes();
     renderAds();
     renderAdInquiries();
     renderZones();
@@ -2631,12 +3573,618 @@
 
   document.addEventListener("pointerdown", unlockAudioContext, { passive: true });
   document.addEventListener("keydown", unlockAudioContext, { passive: true });
-  window.addEventListener("error", () => {});
-  window.addEventListener("unhandledrejection", () => {});
+  window.addEventListener("error", (event) => { console.error("Admin Panel Error:", event.error || event.message || event); });
+  window.addEventListener("unhandledrejection", (event) => { console.error("Admin Panel Unhandled Rejection:", event.reason || event); });
   loadFinanceInputs();
+  loadCourierSettingsInputs();
   renderAll();
   pullAdminCloud(true);
   setInterval(() => pullAdminCloud(false), 4000);
+
+  // ===== AUTO / TAXI DRIVERS MANAGEMENT (ADVANCED) =====
+  const AUTO_TAXI_DRIVERS_KEY = "kundaone_auto_taxi_drivers_v1";
+  const AUTO_TAXI_PLANS_KEY = "kundaone_auto_taxi_plans_v1";
+
+  const DEFAULT_AT_PLANS = {
+    standardPrice: 99,
+    standardDays: 30,
+    vipPrice: 199,
+    vipDays: 30,
+    monthlyFee: 150,
+    rechargeLink: "https://user.kundaone.com/"
+  };
+
+  function getAutoTaxiPlans() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(AUTO_TAXI_PLANS_KEY) || "{}");
+      return { ...DEFAULT_AT_PLANS, ...raw };
+    } catch (e) { return { ...DEFAULT_AT_PLANS }; }
+  }
+  function loadAutoTaxiPlansUI() {
+    const p = getAutoTaxiPlans();
+    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setV("atPlanStdPrice", p.standardPrice);
+    setV("atPlanStdDays", p.standardDays);
+    setV("atPlanVipPrice", p.vipPrice);
+    setV("atPlanVipDays", p.vipDays);
+    setV("atDefaultMonthlyFee", p.monthlyFee);
+    setV("atRechargeLink", p.rechargeLink);
+  }
+  async function saveAutoTaxiPlans() {
+    const plans = {
+      standardPrice: Math.max(0, Number(document.getElementById("atPlanStdPrice").value) || 99),
+      standardDays: Math.max(1, Number(document.getElementById("atPlanStdDays").value) || 30),
+      vipPrice: Math.max(0, Number(document.getElementById("atPlanVipPrice").value) || 199),
+      vipDays: Math.max(1, Number(document.getElementById("atPlanVipDays").value) || 30),
+      monthlyFee: Math.max(0, Number(document.getElementById("atDefaultMonthlyFee").value) || 150),
+      rechargeLink: (document.getElementById("atRechargeLink").value || "https://user.kundaone.com/").trim(),
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(AUTO_TAXI_PLANS_KEY, JSON.stringify(plans));
+    const cfg = getConfig();
+    cfg.autoTaxiMonthlyFee = plans.monthlyFee;
+    cfg.autoTaxiPlans = plans;
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    if (typeof rtdbPut === "function") {
+      await rtdbPut("config/autoTaxiPlans", plans);
+      await rtdbPut("config/autoTaxiMonthlyFee", plans.monthlyFee);
+    }
+    if (typeof toast === "function") toast("💳 Auto/Taxi Plans & Listing Fee Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
+  }
+
+  function getAutoTaxiDrivers() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(AUTO_TAXI_DRIVERS_KEY) || "[]");
+      return Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw || {}).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  function saveAutoTaxiDrivers(list) {
+    localStorage.setItem(AUTO_TAXI_DRIVERS_KEY, JSON.stringify(list));
+    if (typeof rtdbPut === "function") rtdbPut("auto_taxi_drivers", list);
+  }
+
+  function getDriverExpiryMs(d) {
+    return Number(d?.expiryTs || 0) || (d?.expiryDate ? new Date(d.expiryDate).getTime() : 0);
+  }
+  function isDriverActive(d) {
+    if (!d || d.manualDisabled === true) return false;
+    return getDriverExpiryMs(d) > Date.now();
+  }
+  function getDaysLeft(d) {
+    const ms = getDriverExpiryMs(d) - Date.now();
+    return Math.ceil(ms / (24 * 60 * 60 * 1000));
+  }
+  function isDriverOnLeave(d) {
+    if (!d?.leaveFrom || !d?.leaveTo) return false;
+    const today = toISODateLocal(new Date());
+    return today >= d.leaveFrom && today <= d.leaveTo;
+  }
+
+  // 5. Auto-Hide Expired & Auto-Alert on Load/Sync
+  function autoCheckExpiredAndAlerts(list, syncIfChanged = false) {
+    const now = Date.now();
+    let changed = false;
+    const expiringSoon = [];
+    const insuranceExpiring = [];
+
+    list.forEach(d => {
+      if (!d) return;
+      const expMs = getDriverExpiryMs(d);
+      if (expMs > 0 && expMs < now && !d.manualDisabled) {
+        d.manualDisabled = true;
+        d.status = "EXPIRED";
+        changed = true;
+      }
+      const dLeft = getDaysLeft(d);
+      if (dLeft >= 0 && dLeft <= 3 && !d.manualDisabled) {
+        expiringSoon.push(`${d.name} (${dLeft === 0 ? "Today!" : dLeft + "d"})`);
+      }
+      if (d.insuranceExpiry) {
+        const insDays = Math.ceil((new Date(d.insuranceExpiry).getTime() - now) / (24 * 60 * 60 * 1000));
+        if (insDays <= 10) {
+          insuranceExpiring.push(`${d.name} (${insDays < 0 ? "EXPIRED" : insDays + "d"})`);
+        }
+      }
+    });
+
+    if (changed && syncIfChanged) {
+      saveAutoTaxiDrivers(list);
+    }
+
+    const banner = document.getElementById("atExpiryAlertBanner");
+    if (banner) {
+      const msgs = [];
+      if (expiringSoon.length) msgs.push(`⚠️ Subscription Expiring ≤ 3 Days: ${expiringSoon.join(", ")}`);
+      if (insuranceExpiring.length) msgs.push(`🛡️ Insurance / FC Expiring ≤ 10 Days: ${insuranceExpiring.join(", ")}`);
+      if (msgs.length) {
+        banner.innerHTML = msgs.join("<br>");
+        banner.style.display = "block";
+      } else {
+        banner.style.display = "none";
+      }
+    }
+    return changed;
+  }
+
+  async function pullAutoTaxiFromCloud(showToast = false) {
+    if (typeof rtdbGet !== "function") return;
+    try {
+      const [cloud, cloudPlans] = await Promise.all([
+        rtdbGet("auto_taxi_drivers"),
+        rtdbGet("config/autoTaxiPlans")
+      ]);
+      if (cloudPlans && typeof cloudPlans === "object") {
+        localStorage.setItem(AUTO_TAXI_PLANS_KEY, JSON.stringify({ ...DEFAULT_AT_PLANS, ...cloudPlans }));
+        loadAutoTaxiPlansUI();
+      }
+      if (cloud) {
+        const arr = Array.isArray(cloud) ? cloud.filter(Boolean) : Object.values(cloud).filter(Boolean);
+        autoCheckExpiredAndAlerts(arr, true);
+        localStorage.setItem(AUTO_TAXI_DRIVERS_KEY, JSON.stringify(arr));
+        renderAutoTaxiAdmin();
+        if (showToast && typeof toast === "function") toast(`☁️ ${arr.length} Auto/Taxi drivers synced!`);
+      } else if (showToast && typeof toast === "function") {
+        toast("No Auto/Taxi drivers found in cloud.");
+      }
+    } catch (e) {
+      if (showToast && typeof toast === "function") toast("Cloud sync failed.");
+    }
+  }
+
+  function resetAutoTaxiForm() {
+    document.getElementById("atEditId").value = "";
+    document.getElementById("atName").value = "";
+    document.getElementById("atPhone").value = "";
+    document.getElementById("atVehicleType").value = "Auto Rickshaw";
+    document.getElementById("atVehicleNo").value = "";
+    document.getElementById("atStandZone").value = "";
+    document.getElementById("atPhotoUrl").value = "";
+    document.getElementById("atDays").value = "30";
+    document.getElementById("atBadgeVerified").checked = false;
+    document.getElementById("atBadgeVip").checked = false;
+    document.getElementById("atBadgeNight").checked = false;
+    document.getElementById("atBadgeHospital").checked = false;
+    document.getElementById("atBadgeAirport").checked = false;
+    document.getElementById("atLanguages").value = "";
+    document.getElementById("atInsuranceExpiry").value = "";
+    document.getElementById("atLeaveFrom").value = "";
+    document.getElementById("atLeaveTo").value = "";
+    document.getElementById("atReferredBy").value = "";
+    document.getElementById("atFormTitle").textContent = "➕ Add New Auto / Taxi Driver";
+    document.getElementById("atCancelEditBtn").style.display = "none";
+  }
+
+  function editAutoTaxiDriver(id) {
+    const d = getAutoTaxiDrivers().find(x => String(x.id) === String(id));
+    if (!d) return;
+    document.getElementById("atEditId").value = d.id;
+    document.getElementById("atName").value = d.name || "";
+    document.getElementById("atPhone").value = d.phone || "";
+    document.getElementById("atVehicleType").value = d.vehicleType || "Auto Rickshaw";
+    document.getElementById("atVehicleNo").value = d.vehicleNumber || "";
+    document.getElementById("atStandZone").value = d.standZone || d.stand || "";
+    document.getElementById("atPhotoUrl").value = d.photoUrl || "";
+    const remDays = Math.max(1, getDaysLeft(d));
+    document.getElementById("atDays").value = String(remDays || 30);
+    document.getElementById("atBadgeVerified").checked = Boolean(d.isVerified);
+    document.getElementById("atBadgeVip").checked = Boolean(d.isVip);
+    document.getElementById("atBadgeNight").checked = Boolean(d.isNightService);
+    document.getElementById("atBadgeHospital").checked = Boolean(d.isHospitalEmergency);
+    document.getElementById("atBadgeAirport").checked = Boolean(d.isAirportDrop);
+    document.getElementById("atLanguages").value = d.languages || "";
+    document.getElementById("atInsuranceExpiry").value = d.insuranceExpiry || "";
+    document.getElementById("atLeaveFrom").value = d.leaveFrom || "";
+    document.getElementById("atLeaveTo").value = d.leaveTo || "";
+    document.getElementById("atReferredBy").value = d.referredBy || "";
+    document.getElementById("atFormTitle").textContent = "✏️ Edit Auto / Taxi Driver";
+    document.getElementById("atCancelEditBtn").style.display = "inline-block";
+    document.getElementById("atName").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function saveAutoTaxiDriverForm() {
+    const editId = document.getElementById("atEditId").value;
+    const name = (document.getElementById("atName").value || "").trim();
+    const phone = (document.getElementById("atPhone").value || "").replace(/\D/g, "").slice(-10);
+    const vehicleType = document.getElementById("atVehicleType").value;
+    const vehicleNumber = (document.getElementById("atVehicleNo").value || "").trim().toUpperCase();
+    const standZone = (document.getElementById("atStandZone").value || "").trim();
+    const photoUrl = (document.getElementById("atPhotoUrl").value || "").trim();
+    const days = Math.max(1, Number(document.getElementById("atDays").value) || 30);
+
+    if (!name || phone.length !== 10 || !vehicleNumber || !standZone) {
+      if (typeof toast === "function") toast("Driver ಹೆಸರು, 10 ಅಂಕಿಯ Phone, Vehicle No, Stand ನಮೂದಿಸಿ.");
+      else alert("Please fill Name, 10-digit Phone, Vehicle Number, and Stand / Zone.");
+      return;
+    }
+
+    const extra = {
+      isVerified: Boolean(document.getElementById("atBadgeVerified").checked),
+      isVip: Boolean(document.getElementById("atBadgeVip").checked),
+      isNightService: Boolean(document.getElementById("atBadgeNight").checked),
+      isHospitalEmergency: Boolean(document.getElementById("atBadgeHospital").checked),
+      isAirportDrop: Boolean(document.getElementById("atBadgeAirport").checked),
+      languages: (document.getElementById("atLanguages").value || "").trim(),
+      insuranceExpiry: document.getElementById("atInsuranceExpiry").value || "",
+      leaveFrom: document.getElementById("atLeaveFrom").value || "",
+      leaveTo: document.getElementById("atLeaveTo").value || "",
+      referredBy: (document.getElementById("atReferredBy").value || "").trim()
+    };
+
+    const expiryTs = Date.now() + days * 24 * 60 * 60 * 1000;
+    const list = getAutoTaxiDrivers();
+    if (editId) {
+      const idx = list.findIndex(x => String(x.id) === String(editId));
+      if (idx >= 0) {
+        list[idx] = {
+          ...list[idx],
+          ...extra,
+          name, phone, vehicleType, vehicleNumber, standZone, stand: standZone,
+          photoUrl, expiryTs, expiryDate: new Date(expiryTs).toLocaleDateString(),
+          manualDisabled: false
+        };
+      }
+      if (typeof toast === "function") toast(`✏️ ${name} updated!`);
+    } else {
+      list.unshift({
+        id: "DRV_" + Date.now(),
+        ...extra,
+        name, phone, vehicleType, vehicleNumber, standZone, stand: standZone,
+        photoUrl, expiryTs, expiryDate: new Date(expiryTs).toLocaleDateString(),
+        manualDisabled: false, monthlyClicks: 0
+      });
+      if (typeof toast === "function") toast(`🚕 ${name} (${vehicleNumber}) added!`);
+    }
+    saveAutoTaxiDrivers(list);
+    resetAutoTaxiForm();
+    renderAutoTaxiAdmin();
+  }
+
+  function renewAutoTaxiDriver(id, addDays) {
+    const list = getAutoTaxiDrivers();
+    const idx = list.findIndex(x => String(x.id) === String(id));
+    if (idx < 0) return;
+    const baseTs = Math.max(Date.now(), getDriverExpiryMs(list[idx]));
+    const newExp = baseTs + addDays * 24 * 60 * 60 * 1000;
+    list[idx].expiryTs = newExp;
+    list[idx].expiryDate = new Date(newExp).toLocaleDateString();
+    list[idx].manualDisabled = false;
+    saveAutoTaxiDrivers(list);
+    renderAutoTaxiAdmin();
+    if (typeof toast === "function") toast(`✅ Renewed +${addDays} days!`);
+  }
+  function toggleAutoTaxiDriver(id) {
+    const list = getAutoTaxiDrivers();
+    const idx = list.findIndex(x => String(x.id) === String(id));
+    if (idx < 0) return;
+    list[idx].manualDisabled = !list[idx].manualDisabled;
+    saveAutoTaxiDrivers(list);
+    renderAutoTaxiAdmin();
+  }
+  function resetAutoTaxiClicks(id) {
+    const list = getAutoTaxiDrivers();
+    const idx = list.findIndex(x => String(x.id) === String(id));
+    if (idx < 0) return;
+    list[idx].monthlyClicks = 0;
+    saveAutoTaxiDrivers(list);
+    renderAutoTaxiAdmin();
+  }
+  function deleteAutoTaxiDriver(id) {
+    if (!confirm("Delete this driver?")) return;
+    const list = getAutoTaxiDrivers().filter(x => String(x.id) !== String(id));
+    saveAutoTaxiDrivers(list);
+    renderAutoTaxiAdmin();
+  }
+
+  // 2A. WhatsApp 3-Day Renewal Reminder
+  function sendDriverRenewalReminder(id) {
+    const d = getAutoTaxiDrivers().find(x => String(x.id) === String(id));
+    if (!d) return;
+    const phone = String(d.phone || "").replace(/\D/g, "").slice(-10);
+    const p = getAutoTaxiPlans();
+    const dLeft = getDaysLeft(d);
+    const expStr = d.expiryDate || new Date(getDriverExpiryMs(d)).toLocaleDateString();
+    const msg = `ನಮಸ್ಕಾರ *${d.name}* ಅವರೇ 🙏
+
+KundaOne ಆ್ಯಪ್‌ನಲ್ಲಿ ನಿಮ್ಮ *${d.vehicleType} (${d.vehicleNumber})* ಲಿಸ್ಟಿಂಗ್ ಅವಧಿ *${dLeft <= 0 ? "ಮುಕ್ತಾಯವಾಗಿದೆ" : dLeft + " ದಿನಗಳಲ್ಲಿ (" + expStr + ") ಮುಕ್ತಾಯವಾಗಲಿದೆ"}*.
+
+ನಿರಂತರವಾಗಿ ಕಸ್ಟಮರ್ ಕರೆಗಳನ್ನು ಪಡೆಯಲು ಈಗಲೇ ರಿನೀವ್ ಮಾಡಿ:
+👉 *Standard (${p.standardDays} Days): ₹${p.standardPrice}*
+👉 *VIP Top-Pin (${p.vipDays} Days): ₹${p.vipPrice}*
+
+🔗 Self-Recharge Link: ${p.rechargeLink}
+
+ಧನ್ಯವಾದಗಳು,
+*KundaOne Team*`;
+    window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+  }
+
+  // 2B. WhatsApp Monthly Report & Bulk Send
+  function sendDriverMonthlyReport(id) {
+    const d = getAutoTaxiDrivers().find(x => String(x.id) === String(id));
+    if (!d) return;
+    const phone = String(d.phone || "").replace(/\D/g, "").slice(-10);
+    const clicks = Number(d.monthlyClicks || 0);
+    const msg = `ನಮಸ್ಕಾರ *${d.name}* ಅವರೇ 🙏
+
+📊 *KundaOne ತಿಂಗಳ ರಿಪೋರ್ಟ್:*
+ಈ ತಿಂಗಳು ನಿಮ್ಮ *${d.vehicleType} (${d.vehicleNumber})* — *${d.standZone || d.stand}* ಪ್ರೊಫೈಲ್‌ಗೆ ಒಟ್ಟು *${clicks} ಕಸ್ಟಮರ್ Calls / WhatsApp Clicks* ಬಂದಿವೆ! 🎉
+
+ಇನ್ನಷ್ಟು ಬುಕಿಂಗ್ ಪಡೆಯಲು KundaOne ಲಿಂಕ್‌ ಅನ್ನು ನಿಮ್ಮ ಸ್ಟೇಟಸ್‌ನಲ್ಲಿ ಶೇರ್ ಮಾಡಿ:
+https://user.kundaone.com/
+
+ಧನ್ಯವಾದಗಳು,
+*KundaOne Team*`;
+    window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+  }
+  function bulkSendMonthlyReports() {
+    const list = getAutoTaxiDrivers().filter(isDriverActive);
+    if (!list.length) {
+      if (typeof toast === "function") toast("Active drivers ಯಾರೂ ಇಲ್ಲ.");
+      return;
+    }
+    const summary = list.map((d, i) => `${i + 1}. ${d.name} (${d.vehicleNumber}): ${Number(d.monthlyClicks || 0)} clicks`).join("\n");
+    const msg = `📊 *KundaOne Auto/Taxi Monthly Report Summary*
+Total Active Drivers: ${list.length}
+
+${summary}
+
+— KundaOne Admin`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    if (typeof toast === "function") toast("WhatsApp Bulk Report Summary open ಆಗಿದೆ!");
+  }
+
+  // 2E. WhatsApp Payment / Renewal Receipt
+  function sendDriverReceipt(id) {
+    const d = getAutoTaxiDrivers().find(x => String(x.id) === String(id));
+    if (!d) return;
+    const phone = String(d.phone || "").replace(/\D/g, "").slice(-10);
+    const p = getAutoTaxiPlans();
+    const amt = d.isVip ? p.vipPrice : p.standardPrice;
+    const expStr = d.expiryDate || new Date(getDriverExpiryMs(d)).toLocaleDateString();
+    const msg = `🧾 *KundaOne Payment / Renewal Receipt*
+
+ನಮಸ್ಕಾರ *${d.name}* ಅವರೇ,
+ನಿಮ್ಮ *${d.vehicleType} (${d.vehicleNumber})* ಲಿಸ್ಟಿಂಗ್ ${d.isVip ? "VIP Top-Pin" : "Standard"} ಪ್ಲಾನ್ ಯಶಸ್ವಿಯಾಗಿ ರಿನೀವ್ ಆಗಿದೆ ✅
+
+• ಮೊತ್ತ: *₹${amt}*
+• Stand: *${d.standZone || d.stand}*
+• ಹೊಸ Expiry Date: *${expStr}*
+• Status: *ACTIVE*
+
+ಧನ್ಯವಾದಗಳು,
+*KundaOne Team*`;
+    window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+  }
+
+  // 2C. Downloadable PNG Digital Visiting Card
+  function downloadDriverVisitingCard(id) {
+    const d = getAutoTaxiDrivers().find(x => String(x.id) === String(id));
+    if (!d) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 520;
+    const ctx = canvas.getContext("2d");
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, 900, 520);
+    grad.addColorStop(0, "#0b2545");
+    grad.addColorStop(1, "#173b66");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 900, 520);
+
+    // Accent bar
+    ctx.fillStyle = "#f97316";
+    ctx.fillRect(0, 0, 900, 18);
+    ctx.fillRect(0, 502, 900, 18);
+
+    // KundaOne Brand Header
+    ctx.fillStyle = "#f97316";
+    ctx.font = "bold 40px sans-serif";
+    ctx.fillText("KundaOne", 46, 82);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "22px sans-serif";
+    ctx.fillText("ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್ • Auto / Taxi Partner", 260, 80);
+
+    // Driver Card White Area
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fillRect(46, 112, 808, 300);
+    ctx.strokeStyle = "rgba(249,115,22,0.5)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(46, 112, 808, 300);
+
+    // Driver Name & Vehicle
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 46px sans-serif";
+    ctx.fillText(String(d.name || "Driver"), 76, 182);
+
+    ctx.fillStyle = "#fed7aa";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(`${d.vehicleType || "Auto"} • ${d.vehicleNumber || ""}`, 76, 232);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "26px sans-serif";
+    ctx.fillText(`📍 Stand: ${d.standZone || d.stand || "-"}`, 76, 282);
+    ctx.fillText(`📞 Call / WhatsApp: +91 ${String(d.phone || "").replace(/\D/g, "").slice(-10)}`, 76, 326);
+
+    // Badges
+    const badges = [];
+    if (d.isVerified) badges.push("Verified");
+    if (d.isVip) badges.push("VIP Top-Pin");
+    if (d.isNightService) badges.push("24x7 Night");
+    if (d.isHospitalEmergency) badges.push("Hospital Emergency");
+    if (d.isAirportDrop) badges.push("Airport/Rail Drop");
+    if (badges.length) {
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 21px sans-serif";
+      ctx.fillText("★ " + badges.join("  •  "), 76, 378);
+    }
+
+    // Footer
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "22px sans-serif";
+    ctx.fillText("Book directly on: https://user.kundaone.com/", 46, 464);
+
+    const a = document.createElement("a");
+    a.download = `KundaOne_${(d.name || "Driver").replace(/\s+/g, "_")}_${(d.vehicleNumber || "Card").replace(/\s+/g, "_")}.png`;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+    if (typeof toast === "function") toast("🪪 Digital Visiting Card (PNG) download ಆಗಿದೆ!");
+  }
+
+  function renderAutoTaxiAdmin() {
+    const box = document.getElementById("autoTaxiAdminListBox");
+    if (!box) return;
+    const list = getAutoTaxiDrivers();
+    autoCheckExpiredAndAlerts(list, false);
+
+    const activeCount = list.filter(isDriverActive).length;
+    const expiredCount = list.length - activeCount;
+    const totalClicks = list.reduce((s, d) => s + Number(d.monthlyClicks || 0), 0);
+
+    const badge = document.getElementById("autoTaxiCountBadge");
+    if (badge) badge.textContent = String(list.length);
+    const sA = document.getElementById("atStatActive"); if (sA) sA.textContent = String(activeCount);
+    const sE = document.getElementById("atStatExpired"); if (sE) sE.textContent = String(expiredCount);
+    const sC = document.getElementById("atStatClicks"); if (sC) sC.textContent = String(totalClicks);
+
+    // 4. Stand / Zone Demand Analytics
+    const standBox = document.getElementById("atStandAnalyticsBox");
+    if (standBox) {
+      const map = new Map();
+      list.forEach(d => {
+        const st = String(d.standZone || d.stand || "Unknown").trim();
+        if (!map.has(st)) map.set(st, { stand: st, clicks: 0, active: 0, total: 0 });
+        const item = map.get(st);
+        item.clicks += Number(d.monthlyClicks || 0);
+        item.total += 1;
+        if (isDriverActive(d)) item.active += 1;
+      });
+      const ranked = Array.from(map.values()).sort((a, b) => b.clicks - a.clicks);
+      standBox.innerHTML = ranked.length
+        ? ranked.map(x => `<div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:6px 10px; font-size:0.78rem;">
+            <b>📍 ${esc(x.stand)}</b>: <span style="color:#0284c7; font-weight:800;">${x.clicks} clicks</span> • <span style="color:#16a34a;">${x.active} active</span>/${x.total}
+          </div>`).join("")
+        : "<small style='color:var(--muted);'>No stand data yet.</small>";
+    }
+
+    const q = (document.getElementById("atSearchInput")?.value || "").trim().toLowerCase();
+    const filt = document.getElementById("atFilterStatus")?.value || "all";
+
+    const filtered = list.filter(d => {
+      const act = isDriverActive(d);
+      const dLeft = getDaysLeft(d);
+      if (filt === "active" && !act) return false;
+      if (filt === "expired" && act) return false;
+      if (filt === "expiring" && !(act && dLeft <= 3)) return false;
+      if (filt === "vip" && !d.isVip) return false;
+      if (q) {
+        const hay = `${d.name || ""} ${d.phone || ""} ${d.vehicleNumber || ""} ${d.standZone || d.stand || ""} ${d.vehicleType || ""} ${d.languages || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => (b.isVip ? 1 : 0) - (a.isVip ? 1 : 0));
+
+    if (!filtered.length) {
+      box.innerHTML = "<p style='color:var(--muted); padding:10px;'>ಯಾವುದೇ Auto / Taxi ಡ್ರೈವರ್ ಇಲ್ಲ.</p>";
+      return;
+    }
+
+    box.innerHTML = filtered.map(d => {
+      const act = isDriverActive(d);
+      const dLeft = getDaysLeft(d);
+      const expiringSoon = act && dLeft <= 3;
+      const onLeave = isDriverOnLeave(d);
+      const expStr = d.expiryDate || (getDriverExpiryMs(d) ? new Date(getDriverExpiryMs(d)).toLocaleDateString() : "-");
+      const phone = String(d.phone || "").replace(/\D/g, "").slice(-10);
+
+      const badgesHtml = [
+        d.isVerified ? `<span class="pill verified">✅ Verified</span>` : "",
+        d.isVip ? `<span class="pill soon">⭐ VIP</span>` : "",
+        d.isNightService ? `<span class="pill delivery">🌙 24x7</span>` : "",
+        d.isHospitalEmergency ? `<span class="pill blocked">🏥 Hospital</span>` : "",
+        d.isAirportDrop ? `<span class="pill delivery">✈️ Airport</span>` : "",
+        onLeave ? `<span class="pill offline">🏖️ On Leave</span>` : ""
+      ].filter(Boolean).join(" ");
+
+      const cardStyle = expiringSoon
+        ? "background:#fff7ed; border:2px solid #f97316;"
+        : (d.isVip ? "background:#fefce8; border:1.5px solid #eab308;" : "");
+
+      return `<div class="list-row" style="margin-bottom:8px; ${cardStyle}">
+        <div class="row-flex" style="flex-wrap:wrap; gap:8px;">
+          <div style="flex:1; min-width:220px;">
+            <b>${esc(d.name)}</b> • <span style="color:var(--muted);">${esc(d.vehicleType)}</span> (<b>${esc(d.vehicleNumber)}</b>)
+            <span class="pill ${act ? (expiringSoon ? 'soon' : 'live') : 'blocked'}" style="margin-left:4px;">${act ? (expiringSoon ? `EXPIRING IN ${Math.max(0, dLeft)}d` : 'ACTIVE') : (d.manualDisabled ? 'DISABLED' : 'EXPIRED')}</span>
+            <div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px;">${badgesHtml}</div>
+            <small style="color:var(--muted); display:block; margin-top:4px;">
+              📞 ${esc(phone)} • 📍 ${esc(d.standZone || d.stand)} • Clicks: <b>${Number(d.monthlyClicks || 0)}</b> • Exp: <b>${esc(expStr)}</b>
+              ${d.languages ? `<br>🗣️ ${esc(d.languages)}` : ""}
+              ${d.insuranceExpiry ? ` • 🛡️ Ins/FC: ${esc(d.insuranceExpiry)}` : ""}
+              ${d.referredBy ? ` • 🎁 Ref: ${esc(d.referredBy)}` : ""}
+              ${(d.leaveFrom && d.leaveTo) ? ` • 🏖️ Leave: ${esc(d.leaveFrom)} to ${esc(d.leaveTo)}` : ""}
+            </small>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <a href="tel:${esc(phone)}" class="btn btn-sm btn-blue">📞 Call</a>
+            <button type="button" class="btn btn-sm btn-accent" onclick="sendDriverRenewalReminder('${esc(d.id)}')">📲 3d Remind</button>
+            <button type="button" class="btn btn-sm btn-blue" onclick="sendDriverMonthlyReport('${esc(d.id)}')">📊 Report</button>
+            <button type="button" class="btn btn-sm" style="background:#0b2545;" onclick="downloadDriverVisitingCard('${esc(d.id)}')">🪪 Card</button>
+            <button type="button" class="btn btn-sm btn-success" onclick="renewAutoTaxiDriver('${esc(d.id)}', 7)">🎁 +7d</button>
+            <button type="button" class="btn btn-sm btn-success" onclick="renewAutoTaxiDriver('${esc(d.id)}', 30)">+30d</button>
+            <button type="button" class="btn btn-sm" style="background:#0d9488;" onclick="sendDriverReceipt('${esc(d.id)}')">🧾 Receipt</button>
+            <button type="button" class="btn btn-sm" style="background:${d.manualDisabled ? '#16a34a' : '#f59e0b'};" onclick="toggleAutoTaxiDriver('${esc(d.id)}')">${d.manualDisabled ? 'Enable' : 'Off'}</button>
+            <button type="button" class="btn btn-sm" style="background:#6366f1;" onclick="resetAutoTaxiClicks('${esc(d.id)}')">0 Clicks</button>
+            <button type="button" class="btn btn-sm btn-blue" onclick="editAutoTaxiDriver('${esc(d.id)}')">✏️</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteAutoTaxiDriver('${esc(d.id)}')">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  window.addEventListener("load", () => {
+    loadAutoTaxiPlansUI();
+    setTimeout(() => {
+      pullAutoTaxiFromCloud(false);
+      renderAutoTaxiAdmin();
+    }, 1200);
+  });
 </script>
+
+<script id="kundaone-admin-sync-patch">
+(function(){
+  window.normalizeOrderStatus = function(status) {
+    const raw = String(status || "").trim();
+    if (!raw) return "Pending";
+    const upper = raw.toUpperCase().replace(/[\s-]+/g, "_");
+    const map = {
+      "HOLD_BUFFER": "HOLD_BUFFER",
+      "DISPATCHED_TO_STORE": "DISPATCHED_TO_STORE",
+      "NEW": "New",
+      "PENDING": "Pending",
+      "READY_FOR_PICKUP": "Ready for Pickup",
+      "OUT_FOR_DELIVERY": "Out for Delivery",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    };
+    return map[upper] || raw;
+  };
+  async function syncRiderSettlementsAndLedger() {
+    if (typeof rtdbGet !== "function") return;
+    try {
+      const [settlements, ledger] = await Promise.all([
+        rtdbGet("rider_upi_settlements").catch(() => null),
+        rtdbGet("rider_earnings_ledger").catch(() => null)
+      ]);
+      window.kundaoneRiderUpiSettlements = settlements || {};
+      window.kundaoneRiderEarningsLedger = ledger || {};
+    } catch (e) {
+      console.warn("Rider settlements/ledger sync skipped:", e);
+    }
+  }
+  window.addEventListener("DOMContentLoaded", syncRiderSettlementsAndLedger);
+})();
+</script>
+
 </body>
 </html>
